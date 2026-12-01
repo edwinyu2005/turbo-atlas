@@ -7,7 +7,12 @@ interface FlagshipCompareChartProps {
   accentColor: string;
 }
 
-type MetricKey = 'horsepower' | 'torqueNm' | 'topSpeedMph' | 'weightTons';
+type MetricKey =
+  | 'topSpeedMph'
+  | 'zeroToSixtySec'
+  | 'horsepower'
+  | 'torqueNm'
+  | 'weightTons';
 
 const METRICS: Array<{
   key: MetricKey;
@@ -16,6 +21,20 @@ const METRICS: Array<{
   emoji: string;
   note: string;
 }> = [
+  {
+    key: 'topSpeedMph',
+    label: 'Top Speed',
+    unit: 'MPH',
+    emoji: '🚀',
+    note: 'Maximum speed on a flat track or highway!',
+  },
+  {
+    key: 'zeroToSixtySec',
+    label: '0–60 Accel',
+    unit: 'sec',
+    emoji: '⏱️',
+    note: 'Acceleration time from 0 to 60 mph — shorter time (longer green bar) means a faster launch!',
+  },
   {
     key: 'horsepower',
     label: 'Horsepower',
@@ -31,13 +50,6 @@ const METRICS: Array<{
     note: 'Pure twisting muscle — great for launches & hauling heavy loads!',
   },
   {
-    key: 'topSpeedMph',
-    label: 'Top Speed',
-    unit: 'MPH',
-    emoji: '🚀',
-    note: 'Maximum speed on a flat track or highway!',
-  },
-  {
     key: 'weightTons',
     label: 'Weight / Haul Class',
     unit: 'Tons',
@@ -50,8 +62,14 @@ export const FlagshipCompareChart: React.FC<FlagshipCompareChartProps> = ({
   flagships,
   accentColor,
 }) => {
-  const [metric, setMetric] = useState<MetricKey>('horsepower');
+  const [metric, setMetric] = useState<MetricKey>('topSpeedMph');
   const activeMeta = METRICS.find((m) => m.key === metric)!;
+
+  const validAccelVals = flagships
+    .map((v) => v.specs.zeroToSixtySec)
+    .filter((s) => s < 50);
+  const maxAccel = Math.max(1, ...validAccelVals);
+  const minAccel = Math.min(...validAccelVals, maxAccel);
 
   const maxVal = Math.max(
     1,
@@ -92,7 +110,18 @@ export const FlagshipCompareChart: React.FC<FlagshipCompareChartProps> = ({
       <div className="space-y-3">
         {flagships.map((car) => {
           const val = car.specs[metric];
-          const pct = Math.max(4, Math.round((val / maxVal) * 100));
+          const isAccel = metric === 'zeroToSixtySec';
+          const tooSlowForSixty = isAccel && val >= 50;
+          const pct = tooSlowForSixty
+            ? 4
+            : isAccel
+              ? Math.max(12, Math.round((minAccel / Math.max(0.5, val)) * 100))
+              : Math.max(4, Math.round((val / maxVal) * 100));
+
+          const displayText = tooSlowForSixty
+            ? `Max ${car.specs.topSpeedMph} mph (< 60)`
+            : `${val.toLocaleString()} ${activeMeta.unit}`;
+
           return (
             <div key={car.id} className="space-y-1">
               <div className="flex justify-between text-xs sm:text-sm font-bold">
@@ -101,7 +130,7 @@ export const FlagshipCompareChart: React.FC<FlagshipCompareChartProps> = ({
                   <span className="text-slate-400 font-normal">({car.year})</span>
                 </span>
                 <span className="font-mono-tech text-amber-300">
-                  {val.toLocaleString()} {activeMeta.unit}
+                  {displayText}
                 </span>
               </div>
               <div className="h-5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
@@ -109,7 +138,9 @@ export const FlagshipCompareChart: React.FC<FlagshipCompareChartProps> = ({
                   className="h-full rounded-full transition-all duration-500"
                   style={{
                     width: `${pct}%`,
-                    background: `linear-gradient(90deg, ${accentColor}, #fbbf24)`,
+                    background: isAccel
+                      ? 'linear-gradient(90deg, #10b981, #38bdf8)'
+                      : `linear-gradient(90deg, ${accentColor}, #fbbf24)`,
                   }}
                 />
               </div>

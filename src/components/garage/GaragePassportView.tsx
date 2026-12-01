@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Star, Lock } from 'lucide-react';
 import { ALL_FLAGSHIP_CARDS, DEEP_BRANDS } from '../../data/brands';
+import { FLAGSHIP_EXTRA_SPECS } from '../../data/flagshipExtraSpecs';
 import { QUICK_PEEK_BRANDS } from '../../data/quickPeekBrands';
 import { MECHANICS_LABS_LIST } from '../../data/mechanicsLabsMeta';
 import { DRIVER_RANKS, useProgress } from '../../context/ProgressContext';
@@ -132,7 +133,7 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                       soundEngine.playClick();
                       setFlippedCard((p) => ({ ...p, [card.id]: !p[card.id] }));
                     }}
-                    className="perspective-1000 h-80 text-left cursor-pointer"
+                    className="perspective-1000 h-[23rem] text-left cursor-pointer"
                   >
                     <div
                       className={`relative w-full h-full transition-transform duration-500 preserve-3d ${
@@ -141,8 +142,8 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                     >
                       {/* Front */}
                       <div className="absolute inset-0 backface-hidden bg-slate-900 border-2 border-amber-400/60 rounded-3xl p-4 flex flex-col justify-between shadow-xl">
-                        <SmartVehicleImage vehicle={card} className="h-44" />
-                        <div>
+                        <SmartVehicleImage vehicle={card} className="h-40" />
+                        <div className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-extrabold text-amber-300 uppercase">
                               {card.brandName}
@@ -151,25 +152,45 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                               Tap to Flip ↻
                             </span>
                           </div>
-                          <div className="font-display text-xl font-bold text-white">
+                          <div className="font-display text-xl font-bold text-white leading-tight">
                             {card.name}
                           </div>
-                          <div className="text-xs text-slate-400 line-clamp-1">
-                            {card.tagline}
+                          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono-tech pt-0.5">
+                            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-sky-300 font-bold">
+                              🚀 {card.specs.topSpeedMph} mph
+                            </span>
+                            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-emerald-300 font-bold">
+                              ⏱️ {card.specs.zeroToSixtySec >= 50 ? `Max ${card.specs.topSpeedMph}` : `${card.specs.zeroToSixtySec}s`}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300 font-bold">
+                              🐎 {card.specs.horsepower} HP
+                            </span>
                           </div>
                         </div>
                       </div>
 
                       {/* Back */}
-                      <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-950 border-2 border-amber-400 rounded-3xl p-5 flex flex-col justify-between">
+                      <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-950 border-2 border-amber-400 rounded-3xl p-4 flex flex-col justify-between">
                         <div>
                           <div className="text-xs font-extrabold text-amber-300 uppercase">
                             {card.brandName} • {card.powertrain}
                           </div>
-                          <div className="font-display text-xl font-bold text-white mb-3">
+                          <div className="font-display text-lg font-bold text-white mb-2">
                             {card.name}
                           </div>
-                          <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                            <div className="bg-slate-950/75 rounded-xl p-2">
+                              <div className="text-slate-400">Top Speed</div>
+                              <div className="font-mono-tech font-bold text-sky-300">
+                                {card.specs.topSpeedMph} mph
+                              </div>
+                            </div>
+                            <div className="bg-slate-950/75 rounded-xl p-2">
+                              <div className="text-slate-400">0–60 mph</div>
+                              <div className="font-mono-tech font-bold text-emerald-300">
+                                {card.specs.zeroToSixtySec >= 50 ? '—' : `${card.specs.zeroToSixtySec}s`}
+                              </div>
+                            </div>
                             <div className="bg-slate-950/75 rounded-xl p-2">
                               <div className="text-slate-400">Power</div>
                               <div className="font-mono-tech font-bold text-white">
@@ -183,20 +204,25 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                               </div>
                             </div>
                             <div className="bg-slate-950/75 rounded-xl p-2">
-                              <div className="text-slate-400">Top Speed</div>
-                              <div className="font-mono-tech font-bold text-sky-300">
-                                {card.specs.topSpeedMph} MPH
+                              <div className="text-slate-400">Weight</div>
+                              <div className="font-mono-tech font-bold text-purple-300">
+                                {card.specs.weightTons} t
                               </div>
                             </div>
                             <div className="bg-slate-950/75 rounded-xl p-2">
-                              <div className="text-slate-400">Weight</div>
-                              <div className="font-mono-tech font-bold text-emerald-300">
-                                {card.specs.weightTons} Tons
+                              <div className="text-slate-400">Drive</div>
+                              <div className="font-bold text-slate-100 truncate">
+                                {FLAGSHIP_EXTRA_SPECS[card.id]?.drivetrain ?? card.powertrain}
                               </div>
                             </div>
                           </div>
+                          {FLAGSHIP_EXTRA_SPECS[card.id] && (
+                            <div className="text-[11px] text-slate-300 mt-2">
+                              ⚙️ {FLAGSHIP_EXTRA_SPECS[card.id].engine}
+                            </div>
+                          )}
                         </div>
-                        <p className="text-xs text-amber-100 bg-amber-400/10 border border-amber-400/30 rounded-xl p-2.5">
+                        <p className="text-[11px] text-amber-100 bg-amber-400/10 border border-amber-400/30 rounded-xl p-2.5 leading-snug">
                           {card.kidScaleFact}
                         </p>
                       </div>

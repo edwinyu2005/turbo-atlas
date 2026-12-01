@@ -1,5 +1,6 @@
 import React from 'react';
 import type { BrandSession } from '../../../types/brand';
+import { FLAGSHIP_EXTRA_SPECS } from '../../../data/flagshipExtraSpecs';
 import { SmartVehicleImage } from '../../common/SmartVehicleImage';
 import { PowertrainPill } from '../../common/PowertrainPill';
 import { FlagshipCompareChart } from '../../charts/FlagshipCompareChart';
@@ -59,33 +60,79 @@ export const FlagshipShowroomStop: React.FC<FlagshipShowroomStopProps> = ({
             </div>
 
             <div className="space-y-3">
-              {/* 4 Key Numbers Grid */}
-              <div className="grid grid-cols-4 gap-2 text-center bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
-                <div>
-                  <div className="text-[10px] text-slate-400 uppercase font-bold">Power</div>
-                  <div className="font-mono-tech text-sm font-bold text-white">
-                    {car.specs.horsepower} <span className="text-[10px]">HP</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-slate-400 uppercase font-bold">Torque</div>
-                  <div className="font-mono-tech text-sm font-bold text-amber-300">
-                    {car.specs.torqueNm} <span className="text-[10px]">Nm</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-slate-400 uppercase font-bold">Top Spd</div>
+              {/* 6-Stat Complete Telemetry Grid */}
+              <div className="grid grid-cols-3 gap-2 text-center bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+                <div className="bg-slate-900/80 rounded-xl p-2">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">🚀 Top Speed</div>
                   <div className="font-mono-tech text-sm font-bold text-sky-300">
-                    {car.specs.topSpeedMph} <span className="text-[10px]">mph</span>
+                    {car.specs.topSpeedMph} mph
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    ({Math.round(car.specs.topSpeedMph * 1.609)} km/h)
                   </div>
                 </div>
-                <div>
-                  <div className="text-[10px] text-slate-400 uppercase font-bold">0–60</div>
+                <div className="bg-slate-900/80 rounded-xl p-2">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">⏱️ 0–60 Accel</div>
                   <div className="font-mono-tech text-sm font-bold text-emerald-300">
-                    {car.specs.zeroToSixtySec >= 50 ? '—' : `${car.specs.zeroToSixtySec}s`}
+                    {car.specs.zeroToSixtySec >= 50
+                      ? `Max ${car.specs.topSpeedMph} mph`
+                      : `${car.specs.zeroToSixtySec}s`}
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    {car.specs.zeroToSixtySec >= 50 ? 'Low-speed pioneer' : '0–97 km/h'}
+                  </div>
+                </div>
+                <div className="bg-slate-900/80 rounded-xl p-2">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">🐎 Power</div>
+                  <div className="font-mono-tech text-sm font-bold text-white">
+                    {car.specs.horsepower.toLocaleString()} HP
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    {Math.round(car.specs.horsepower * 0.746).toLocaleString()} kW
+                  </div>
+                </div>
+                <div className="bg-slate-900/80 rounded-xl p-2">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">💪 Torque</div>
+                  <div className="font-mono-tech text-sm font-bold text-amber-300">
+                    {car.specs.torqueNm.toLocaleString()} Nm
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    {Math.round(car.specs.torqueNm * 0.7376).toLocaleString()} lb-ft
+                  </div>
+                </div>
+                <div className="bg-slate-900/80 rounded-xl p-2">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">⚖️ Weight</div>
+                  <div className="font-mono-tech text-sm font-bold text-purple-300">
+                    {car.specs.weightTons} t
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    {Math.round(car.specs.weightTons * 2205).toLocaleString()} lbs
+                  </div>
+                </div>
+                <div className="bg-slate-900/80 rounded-xl p-2">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">⭐ Key Fact</div>
+                  <div className="text-[11px] font-bold text-amber-200 leading-tight mt-0.5">
+                    {FLAGSHIP_EXTRA_SPECS[car.id]?.highlightMetric ?? car.year}
                   </div>
                 </div>
               </div>
+
+              {FLAGSHIP_EXTRA_SPECS[car.id] && (
+                <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 flex flex-wrap gap-x-3 gap-y-1">
+                  <span>
+                    <strong className="text-slate-100">⚙️ Engine:</strong>{' '}
+                    {FLAGSHIP_EXTRA_SPECS[car.id].engine}
+                  </span>
+                  <span>
+                    <strong className="text-slate-100">🛞 Drive:</strong>{' '}
+                    {FLAGSHIP_EXTRA_SPECS[car.id].drivetrain}
+                  </span>
+                  <span>
+                    <strong className="text-slate-100">🔧 Gearbox:</strong>{' '}
+                    {FLAGSHIP_EXTRA_SPECS[car.id].transmission}
+                  </span>
+                </div>
+              )}
 
               {/* Real-World Scale Translator */}
               <div className="bg-amber-400/10 border border-amber-400/30 rounded-2xl p-3 text-xs sm:text-sm text-amber-100 leading-relaxed">

@@ -7,6 +7,8 @@ import { VERIFIED_VIDEOS } from '../verifiedVideos';
 import { BRAND_GEO_COORDS } from '../brandGeoCoords';
 import { BRAND_FURTHER_READING, LAB_FURTHER_READING } from '../furtherReading';
 import { QUICK_PEEK_WIKI_LINKS } from '../quickPeekWikiLinks';
+import { FLAGSHIP_EXTRA_SPECS } from '../flagshipExtraSpecs';
+import { QUICK_PEEK_HERO_SPECS } from '../quickPeekHeroSpecs';
 import { compareShowdownStat } from '../../components/game/StatShowdownView';
 import { getDriverRank } from '../../context/ProgressContext';
 
@@ -116,6 +118,17 @@ describe('Turbo Atlas Data & Game Integrity', () => {
       const coords = BRAND_GEO_COORDS[qb.id];
       expect(coords).toBeDefined();
       expect(QUICK_PEEK_WIKI_LINKS[qb.id]).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+      const spec = QUICK_PEEK_HERO_SPECS[qb.id];
+      expect(spec).toBeDefined();
+      expect(spec.topSpeedMph).toBeGreaterThan(0);
+      expect(spec.horsepower).toBeGreaterThan(0);
+      expect(spec.torqueNm).toBeGreaterThan(0);
+      expect(spec.weightTons).toBeGreaterThan(0);
+    }
+
+    for (const car of ALL_FLAGSHIP_CARDS) {
+      expect(FLAGSHIP_EXTRA_SPECS[car.id]).toBeDefined();
+      expect(FLAGSHIP_EXTRA_SPECS[car.id].engine.length).toBeGreaterThan(2);
     }
   });
 });
