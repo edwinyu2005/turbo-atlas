@@ -51,6 +51,7 @@ interface ProgressContextValue {
   ) => void;
   toggleWishlist: (brandId: string) => void;
   recordShowdownWin: () => void;
+  addBonusXp: (amount: number) => void;
   toggleSound: () => void;
   toggleReadAloud: () => void;
   toggleVideos: () => void;
@@ -142,6 +143,14 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
     }));
   };
 
+  const addBonusXp = (amount: number) => {
+    if (amount <= 0) return;
+    setProgress((prev) => ({
+      ...prev,
+      xp: prev.xp + amount,
+    }));
+  };
+
   const toggleSound = () => {
     setProgress((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }));
   };
@@ -172,6 +181,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
         completeBrandSession,
         toggleWishlist,
         recordShowdownWin,
+        addBonusXp,
         toggleSound,
         toggleReadAloud,
         toggleVideos,

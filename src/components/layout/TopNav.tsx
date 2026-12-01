@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Globe2,
   Wrench,
+  Flag,
   Swords,
   Trophy,
   Volume2,
@@ -12,7 +13,7 @@ import {
 import { useProgress } from '../../context/ProgressContext';
 import { soundEngine } from '../../utils/soundEngine';
 
-export type AppTab = 'atlas' | 'workshop' | 'showdown' | 'garage';
+export type AppTab = 'atlas' | 'workshop' | 'arcade' | 'showdown' | 'garage';
 
 interface TopNavProps {
   activeTab: AppTab;
@@ -46,6 +47,11 @@ export const TopNav: React.FC<TopNavProps> = ({
       id: 'workshop',
       label: 'Mechanics Lab',
       icon: <Wrench className="w-4 h-4" />,
+    },
+    {
+      id: 'arcade',
+      label: 'Race & Drive',
+      icon: <Flag className="w-4 h-4" />,
     },
     {
       id: 'showdown',

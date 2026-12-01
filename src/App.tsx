@@ -7,6 +7,7 @@ import { BrandSessionView } from './components/session/BrandSessionView';
 import { WorkshopHubView } from './components/mechanics/WorkshopHubView';
 import { GaragePassportView } from './components/garage/GaragePassportView';
 import { StatShowdownView } from './components/game/StatShowdownView';
+import { ArcadeHubView } from './components/arcade/ArcadeHubView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const TurboAtlasShell: React.FC = () => {
@@ -51,6 +52,7 @@ const TurboAtlasShell: React.FC = () => {
                 <WorldAtlasView onStartSession={(id) => setActiveBrandId(id)} />
               )}
               {activeTab === 'workshop' && <WorkshopHubView />}
+              {activeTab === 'arcade' && <ArcadeHubView />}
               {activeTab === 'showdown' && <StatShowdownView />}
               {activeTab === 'garage' && (
                 <GaragePassportView

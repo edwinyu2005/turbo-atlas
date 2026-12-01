@@ -10,6 +10,11 @@ import { QUICK_PEEK_WIKI_LINKS } from '../quickPeekWikiLinks';
 import { FLAGSHIP_EXTRA_SPECS } from '../flagshipExtraSpecs';
 import { QUICK_PEEK_HERO_SPECS } from '../quickPeekHeroSpecs';
 import { compareShowdownStat } from '../../components/game/StatShowdownView';
+import {
+  computeHillSlope,
+  computeQuarterMileStep,
+  getVehicleArcadeProfile,
+} from '../../utils/arcadePhysics';
 import { getDriverRank } from '../../context/ProgressContext';
 
 describe('Turbo Atlas Data & Game Integrity', () => {
@@ -130,5 +135,26 @@ describe('Turbo Atlas Data & Game Integrity', () => {
       expect(FLAGSHIP_EXTRA_SPECS[car.id]).toBeDefined();
       expect(FLAGSHIP_EXTRA_SPECS[car.id].engine.length).toBeGreaterThan(2);
     }
+  });
+
+  it('computes arcade physics profiles and hill terrain accurately', () => {
+    const sf90 = ALL_FLAGSHIP_CARDS.find((c) => c.id === 'ferrari-sf90')!;
+    const unimog = ALL_FLAGSHIP_CARDS.find((c) => c.id === 'mercedes-unimog')!;
+
+    const sf90Prof = getVehicleArcadeProfile(sf90);
+    const unimogProf = getVehicleArcadeProfile(unimog);
+
+    expect(sf90Prof.accelRate).toBeGreaterThan(unimogProf.accelRate);
+    expect(sf90Prof.maxSpeedMph).toBeGreaterThan(unimogProf.maxSpeedMph);
+    expect(unimogProf.shieldCharges).toBeGreaterThan(sf90Prof.shieldCharges);
+    expect(unimogProf.torqueClimbBonus).toBeGreaterThan(1.5);
+
+    const step = computeQuarterMileStep(0, 0.05, sf90Prof, 1.2);
+    expect(step.nextSpeedMph).toBeGreaterThan(0);
+    expect(step.deltaFeet).toBeGreaterThan(0);
+
+    const hill = computeHillSlope(1000);
+    expect(hill.height).toBeGreaterThan(0);
+    expect(typeof hill.slope).toBe('number');
   });
 });
