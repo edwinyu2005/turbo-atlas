@@ -60,9 +60,9 @@ export const HybridHevLab: React.FC = () => {
 
   useEffect(() => {
     let raf = 0;
-    let last = performance.now();
+    let last: number | null = null;
     const step = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = last === null ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       setPulse((p) => (p + dt * 55) % 40);
       raf = requestAnimationFrame(step);

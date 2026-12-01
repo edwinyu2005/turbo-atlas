@@ -12,9 +12,9 @@ export const TurboBoostLab: React.FC = () => {
 
   useEffect(() => {
     let raf = 0;
-    let last = performance.now();
+    let last: number | null = null;
     const spin = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = last === null ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       const speed = 180 + (throttle / 100) * 1400;
       setAngle((a) => (a + speed * dt) % 360);

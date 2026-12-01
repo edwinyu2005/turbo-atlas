@@ -7,6 +7,7 @@ import { BrandSessionView } from './components/session/BrandSessionView';
 import { WorkshopHubView } from './components/mechanics/WorkshopHubView';
 import { GaragePassportView } from './components/garage/GaragePassportView';
 import { StatShowdownView } from './components/game/StatShowdownView';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const TurboAtlasShell: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('atlas');
@@ -28,29 +29,37 @@ const TurboAtlasShell: React.FC = () => {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
-        {activeBrand ? (
-          <BrandSessionView
-            brand={activeBrand}
-            onExitToAtlas={() => setActiveBrandId(null)}
-            onGoToGarage={() => {
-              setActiveBrandId(null);
-              setActiveTab('garage');
-            }}
-          />
-        ) : (
-          <>
-            {activeTab === 'atlas' && (
-              <WorldAtlasView onStartSession={(id) => setActiveBrandId(id)} />
-            )}
-            {activeTab === 'workshop' && <WorkshopHubView />}
-            {activeTab === 'showdown' && <StatShowdownView />}
-            {activeTab === 'garage' && (
-              <GaragePassportView
-                onStartBrand={(id) => setActiveBrandId(id)}
-              />
-            )}
-          </>
-        )}
+        <ErrorBoundary
+          key={`${activeTab}-${activeBrandId ?? 'home'}`}
+          onReset={() => {
+            setActiveBrandId(null);
+            setActiveTab('atlas');
+          }}
+        >
+          {activeBrand ? (
+            <BrandSessionView
+              brand={activeBrand}
+              onExitToAtlas={() => setActiveBrandId(null)}
+              onGoToGarage={() => {
+                setActiveBrandId(null);
+                setActiveTab('garage');
+              }}
+            />
+          ) : (
+            <>
+              {activeTab === 'atlas' && (
+                <WorldAtlasView onStartSession={(id) => setActiveBrandId(id)} />
+              )}
+              {activeTab === 'workshop' && <WorkshopHubView />}
+              {activeTab === 'showdown' && <StatShowdownView />}
+              {activeTab === 'garage' && (
+                <GaragePassportView
+                  onStartBrand={(id) => setActiveBrandId(id)}
+                />
+              )}
+            </>
+          )}
+        </ErrorBoundary>
       </main>
     </div>
   );

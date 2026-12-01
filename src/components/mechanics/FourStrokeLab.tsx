@@ -11,13 +11,13 @@ export const FourStrokeLab: React.FC = () => {
 
   useEffect(() => {
     let rafId = 0;
-    let last = performance.now();
+    let last: number | null = null;
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = last === null ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
-      // Scale visual speed smoothly so kids can still clearly read each stroke even at 9000 RPM
+      // Scale visual speed smoothly so each stroke stays clearly readable even at 9000 RPM
       const visualDegPerSec = 95 + (rpm / 9000) * 620;
-      setCrankDeg((prev) => (prev + visualDegPerSec * dt) % 720);
+      setCrankDeg((prev) => (((prev + visualDegPerSec * dt) % 720) + 720) % 720);
       rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
@@ -45,7 +45,8 @@ export const FourStrokeLab: React.FC = () => {
   }, []);
 
   // Determine stroke phase (0..720)
-  const strokeIndex = Math.floor(crankDeg / 180); // 0: Intake, 1: Compression, 2: Power, 3: Exhaust
+  const normalizedDeg = ((crankDeg % 720) + 720) % 720;
+  const strokeIndex = Math.min(3, Math.max(0, Math.floor(normalizedDeg / 180))); // 0: Intake, 1: Compression, 2: Power, 3: Exhaust
   const strokeMeta = [
     { name: '1. INTAKE (Suck)', color: '#38bdf8', desc: 'Intake valve opens! Piston drops and pulls in fresh air + fuel mist.' },
     { name: '2. COMPRESSION (Squeeze)', color: '#facc15', desc: 'Both valves shut! Piston slams upward, squeezing mist super tight.' },
