@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_FLAGSHIP_CARDS, DEEP_BRANDS } from '../brands';
+import { REAL_AUDIO_CLIPS } from '../audioCredits';
 import { QUICK_PEEK_BRANDS } from '../quickPeekBrands';
 import { MECHANICS_LABS_META } from '../mechanicsLabsMeta';
 import { VERIFIED_MEDIA } from '../verifiedMedia';
@@ -156,5 +157,14 @@ describe('Turbo Atlas Data & Game Integrity', () => {
     const hill = computeHillSlope(1000);
     expect(hill.height).toBeGreaterThan(0);
     expect(typeof hill.slope).toBe('number');
+  });
+
+  it('has real recorded audio assets for every deep brand sound profile', () => {
+    for (const brand of DEEP_BRANDS) {
+      const clip = REAL_AUDIO_CLIPS[brand.soundProfile];
+      expect(clip).toBeDefined();
+      expect(clip.path).toMatch(/^\.\/audio\/.+\.m4a$/);
+      expect(clip.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+    }
   });
 });

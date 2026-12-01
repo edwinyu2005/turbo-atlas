@@ -1,11 +1,19 @@
 import type { SoundProfile } from '../types/brand';
+import { REAL_AUDIO_CLIPS } from '../data/audioCredits';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
+  private bufferCache = new Map<string, AudioBuffer>();
+  private loadingPromises = new Map<string, Promise<AudioBuffer | null>>();
+  private activeSource: AudioBufferSourceNode | null = null;
+  private activeHtmlAudio: HTMLAudioElement | null = null;
 
   public setEnabled(val: boolean) {
     this.enabled = val;
+    if (!val) {
+      this.stopCurrentEngine();
+    }
   }
 
   public isEnabled(): boolean {
@@ -26,6 +34,55 @@ class SoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  private stopCurrentEngine() {
+    if (this.activeSource) {
+      try {
+        this.activeSource.stop();
+      } catch {
+        // ignore if already stopped
+      }
+      this.activeSource = null;
+    }
+    if (this.activeHtmlAudio) {
+      try {
+        this.activeHtmlAudio.pause();
+        this.activeHtmlAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      this.activeHtmlAudio = null;
+    }
+  }
+
+  private loadAudioBuffer(url: string): Promise<AudioBuffer | null> {
+    const cached = this.bufferCache.get(url);
+    if (cached) return Promise.resolve(cached);
+
+    const existing = this.loadingPromises.get(url);
+    if (existing) return existing;
+
+    const ctx = this.getContext();
+    if (!ctx || typeof fetch === 'undefined') return Promise.resolve(null);
+
+    const p = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error('Audio fetch failed');
+        return res.arrayBuffer();
+      })
+      .then((arr) => ctx.decodeAudioData(arr))
+      .then((decoded) => {
+        this.bufferCache.set(url, decoded);
+        return decoded;
+      })
+      .catch(() => null)
+      .finally(() => {
+        this.loadingPromises.delete(url);
+      });
+
+    this.loadingPromises.set(url, p);
+    return p;
   }
 
   public playClick() {
@@ -104,108 +161,87 @@ class SoundEngine {
   }
 
   public playEngineRev(profile: SoundProfile) {
+    if (!this.enabled || typeof window === 'undefined') return;
+    const ctx = this.getContext();
+    const clip = REAL_AUDIO_CLIPS[profile];
+
+    this.stopCurrentEngine();
+
+    if (clip && ctx) {
+      // Fast path if decoded buffer is cached, else fetch+decode (with HTMLAudio backup)
+      const cached = this.bufferCache.get(clip.path);
+      if (cached) {
+        this.playBufferOneShot(ctx, cached);
+        return;
+      }
+
+      // Play immediately with HTMLAudioElement for zero delay on first tap, and also warm WebAudio cache
+      try {
+        const audio = new Audio(clip.path);
+        audio.volume = 0.85;
+        this.activeHtmlAudio = audio;
+        audio.play().catch(() => {
+          this.playSynthEngineFallback(profile);
+        });
+        this.loadAudioBuffer(clip.path);
+        return;
+      } catch {
+        // fall through to buffer decode / synth
+      }
+    }
+
+    this.playSynthEngineFallback(profile);
+  }
+
+  private playBufferOneShot(ctx: AudioContext, buffer: AudioBuffer) {
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(0.85, now + 0.08);
+    const fadeStart = Math.max(0.2, buffer.duration - 0.35);
+    gain.gain.setValueAtTime(0.85, now + fadeStart);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + buffer.duration);
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    this.activeSource = src;
+    src.onended = () => {
+      if (this.activeSource === src) this.activeSource = null;
+    };
+    src.start(now);
+  }
+
+  private playSynthEngineFallback(profile: SoundProfile) {
     const ctx = this.getContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-
-    if (profile === 'ev') {
-      // Futuristic electric spaceship-whine sweep
-      const osc = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc2.type = 'triangle';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(980, now + 0.55);
-      osc.frequency.exponentialRampToValueAtTime(310, now + 1.05);
-      osc2.frequency.setValueAtTime(440, now);
-      osc2.frequency.exponentialRampToValueAtTime(1470, now + 0.55);
-      osc2.frequency.exponentialRampToValueAtTime(465, now + 1.05);
-      gain.gain.setValueAtTime(0.01, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-      osc.connect(gain);
-      osc2.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc2.start(now);
-      osc.stop(now + 1.12);
-      osc2.stop(now + 1.12);
-      return;
-    }
-
-    if (profile === 'diesel') {
-      this.playTruckHorn();
-      // Deep diesel chug underneath
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(240, now);
-      osc.frequency.setValueAtTime(42, now);
-      osc.frequency.linearRampToValueAtTime(86, now + 0.45);
-      osc.frequency.linearRampToValueAtTime(48, now + 1.0);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 1.08);
-      return;
-    }
-
-    const freqMap: Record<
-      Exclude<SoundProfile, 'ev' | 'diesel'>,
-      { start: number; peak: number; end: number; filterHz: number }
-    > = {
-      v12: { start: 135, peak: 480, end: 170, filterHz: 1400 },
-      flat6: { start: 115, peak: 380, end: 140, filterHz: 1100 },
-      v8: { start: 78, peak: 250, end: 90, filterHz: 780 },
-      muscle: { start: 64, peak: 220, end: 72, filterHz: 650 },
-      hybrid: { start: 140, peak: 310, end: 150, filterHz: 900 },
-    };
-
-    const cfg = freqMap[profile];
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
+    const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
-
-    osc1.type = 'sawtooth';
-    osc2.type = 'square';
+    osc.type = profile === 'ev' ? 'sine' : 'sawtooth';
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(cfg.filterHz, now);
-
-    osc1.frequency.setValueAtTime(cfg.start, now);
-    osc1.frequency.exponentialRampToValueAtTime(cfg.peak, now + 0.42);
-    osc1.frequency.exponentialRampToValueAtTime(cfg.end, now + 1.05);
-
-    osc2.frequency.setValueAtTime(cfg.start * 1.5, now);
-    osc2.frequency.exponentialRampToValueAtTime(cfg.peak * 1.5, now + 0.42);
-    osc2.frequency.exponentialRampToValueAtTime(cfg.end * 1.5, now + 1.05);
-
+    filter.frequency.setValueAtTime(profile === 'diesel' ? 240 : 850, now);
+    const startHz = profile === 'ev' ? 220 : profile === 'diesel' ? 45 : 95;
+    const peakHz = profile === 'ev' ? 880 : profile === 'diesel' ? 92 : 290;
+    osc.frequency.setValueAtTime(startHz, now);
+    osc.frequency.exponentialRampToValueAtTime(peakHz, now + 0.45);
+    osc.frequency.exponentialRampToValueAtTime(startHz * 1.15, now + 1.0);
     gain.gain.setValueAtTime(0.02, now);
-    gain.gain.linearRampToValueAtTime(0.14, now + 0.14);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.12);
-
-    osc1.connect(filter);
-    osc2.connect(filter);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+    osc.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + 1.15);
-    osc2.stop(now + 1.15);
+    osc.start(now);
+    osc.stop(now + 1.08);
   }
 
   public playTruckHorn() {
     const ctx = this.getContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const freqs = [185, 233]; // Dual-tone air horn
+    const freqs = [185, 233];
     freqs.forEach((f) => {
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
@@ -278,7 +314,7 @@ class SoundEngine {
     noise.stop(now + 0.35);
   }
 
-  /** Creates a controllable continuous engine hum for interactive Mechanics Labs */
+  /** Loops a real recorded engine buffer and scales playbackRate live with RPM */
   public createContinuousEngineSound(mode: 'gas' | 'diesel' | 'ev' = 'gas') {
     const ctx = this.getContext();
     if (!ctx) {
@@ -288,42 +324,57 @@ class SoundEngine {
       };
     }
 
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    osc.type = mode === 'ev' ? 'sine' : 'sawtooth';
-    filter.type = 'lowpass';
-    filter.frequency.value = mode === 'diesel' ? 280 : mode === 'ev' ? 1600 : 750;
-    gain.gain.value = 0.055;
-    osc.frequency.value = mode === 'diesel' ? 45 : mode === 'ev' ? 180 : 75;
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
+    const clipKey: SoundProfile =
+      mode === 'diesel' ? 'diesel' : mode === 'ev' ? 'ev' : 'v12';
+    const clip = REAL_AUDIO_CLIPS[clipKey];
 
     let stopped = false;
+    let currentRpm = 1800;
+    let bufferSrc: AudioBufferSourceNode | null = null;
+    let gainNode: GainNode | null = null;
+
+    const applyRpmToSource = (rpm: number) => {
+      if (!bufferSrc || stopped) return;
+      const norm = Math.max(0, Math.min(1, (rpm - 800) / 8200));
+      const rate = 0.62 + norm * 1.48;
+      bufferSrc.playbackRate.setTargetAtTime(rate, ctx.currentTime, 0.06);
+    };
+
+    if (clip) {
+      this.loadAudioBuffer(clip.path).then((buf) => {
+        if (stopped || !buf || !this.enabled) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.loopStart = 0.4;
+        src.loopEnd = Math.max(1.2, buf.duration - 0.4);
+        const g = ctx.createGain();
+        g.gain.value = 0.42;
+        src.connect(g);
+        g.connect(ctx.destination);
+        bufferSrc = src;
+        gainNode = g;
+        applyRpmToSource(currentRpm);
+        src.start();
+      });
+    }
+
     return {
       setRpm: (rpm: number) => {
+        currentRpm = rpm;
         if (stopped || !this.enabled) return;
-        const normalized = Math.max(0, Math.min(1, (rpm - 800) / 8000));
-        const freq =
-          mode === 'diesel'
-            ? 38 + normalized * 95
-            : mode === 'ev'
-              ? 160 + normalized * 780
-              : 65 + normalized * 280;
-        osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.05);
+        applyRpmToSource(rpm);
       },
       stop: () => {
         if (stopped) return;
         stopped = true;
-        try {
-          gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
-          osc.stop(ctx.currentTime + 0.08);
-        } catch {
-          // ignore if already stopped
+        if (bufferSrc && gainNode) {
+          try {
+            gainNode.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+            bufferSrc.stop(ctx.currentTime + 0.08);
+          } catch {
+            // ignore
+          }
         }
       },
     };

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Volume2, Clock } from 'lucide-react';
 import type { BrandSession } from '../../../types/brand';
+import { REAL_AUDIO_CLIPS } from '../../../data/audioCredits';
 import { soundEngine } from '../../../utils/soundEngine';
 import { PowertrainPill } from '../../common/PowertrainPill';
 
@@ -88,9 +89,14 @@ export const BadgeOriginStop: React.FC<BadgeOriginStopProps> = ({ brand }) => {
               <Volume2 className="w-8 h-8" />
               <span>{revving ? 'VROOOOM!' : 'Press to Start Engine!'}</span>
               <span className="text-[11px] font-sans font-extrabold uppercase opacity-80">
-                {brand.soundProfile.toUpperCase()} Sound FX
+                Real {brand.soundProfile.toUpperCase()} Recording
               </span>
             </button>
+            {REAL_AUDIO_CLIPS[brand.soundProfile] && (
+              <div className="text-[10px] text-slate-400 text-center max-w-[14rem] leading-tight">
+                🎧 {REAL_AUDIO_CLIPS[brand.soundProfile].title.replace(/\s*\([^)]*\)\.\w+$/, '')}
+              </div>
+            )}
           </div>
         </div>
       </div>
