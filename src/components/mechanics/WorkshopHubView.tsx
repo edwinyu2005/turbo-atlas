@@ -20,7 +20,7 @@ export const WorkshopHubView: React.FC = () => {
               Free-Play Mechanics Workshop
             </h2>
             <p className="text-sm text-slate-300">
-              Pick any of the 9 interactive engineering labs to test pistons, turbos, 4x4 diff locks, air brakes, hybrids, and EVs!
+              Pick any of the {MECHANICS_LABS_LIST.length} interactive engineering labs to test pistons, turbos, 4x4 diff locks, CVTs, Wankel rotaries, air brakes, hybrids, and EVs!
             </p>
           </div>
         </div>

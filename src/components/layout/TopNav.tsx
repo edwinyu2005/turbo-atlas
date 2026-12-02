@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
+import { DEEP_BRANDS } from '../../data/brands';
 import { soundEngine } from '../../utils/soundEngine';
 
 export type AppTab = 'atlas' | 'workshop' | 'arcade' | 'showdown' | 'garage';
@@ -149,7 +150,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   {rank.title}
                 </div>
                 <div className="font-mono-tech text-[10px] text-slate-400">
-                  {progress.xp} XP • {progress.completedBrands.length}/12 Brands
+                  {progress.xp} XP • {progress.completedBrands.length}/{DEEP_BRANDS.length} Brands
                 </div>
               </div>
             </div>

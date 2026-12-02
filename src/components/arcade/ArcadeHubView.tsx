@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Flag } from 'lucide-react';
+import { Flag, Search } from 'lucide-react';
 import { ALL_FLAGSHIP_CARDS } from '../../data/brands';
 import { soundEngine } from '../../utils/soundEngine';
 import { DragStripGame } from './DragStripGame';
@@ -12,10 +12,16 @@ type VehicleFilter = 'all' | 'fast' | 'heavy' | 'ev' | 'classic';
 export const ArcadeHubView: React.FC = () => {
   const [gameMode, setGameMode] = useState<GameMode>('drag');
   const [filter, setFilter] = useState<VehicleFilter>('all');
+  const [vehicleQuery, setVehicleQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>('ferrari-sf90');
 
   const filteredVehicles = useMemo(() => {
+    const q = vehicleQuery.trim().toLowerCase();
     return ALL_FLAGSHIP_CARDS.filter((car) => {
+      if (q) {
+        const hay = `${car.brandName} ${car.name} ${car.year}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       if (filter === 'fast') {
         return car.tags.includes('Supercar') || car.tags.includes('Hypercar');
       }
@@ -38,7 +44,7 @@ export const ArcadeHubView: React.FC = () => {
       }
       return true;
     });
-  }, [filter]);
+  }, [filter, vehicleQuery]);
 
   const activeVehicle =
     ALL_FLAGSHIP_CARDS.find((c) => c.id === selectedId) ?? ALL_FLAGSHIP_CARDS[0];
@@ -57,7 +63,7 @@ export const ArcadeHubView: React.FC = () => {
                 Race & Test-Drive Arcade
               </h2>
               <p className="text-xs sm:text-sm text-slate-300">
-                Pick any car, truck, 4x4, or concept from the 48 Flagships — every vehicle drives using its real specs!
+                Pick any car, truck, 4x4, or concept from the {ALL_FLAGSHIP_CARDS.length} Flagships — every vehicle drives using its real specs!
               </p>
             </div>
           </div>
@@ -98,7 +104,7 @@ export const ArcadeHubView: React.FC = () => {
             <div className="flex flex-wrap gap-1">
               {(
                 [
-                  ['all', 'All (48)'],
+                  ['all', `All (${ALL_FLAGSHIP_CARDS.length})`],
                   ['fast', '🏎️ Supercars'],
                   ['heavy', '🚛 Trucks & 4x4'],
                   ['ev', '⚡ EV / Hybrid'],
@@ -122,6 +128,17 @@ export const ArcadeHubView: React.FC = () => {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={vehicleQuery}
+              onChange={(e) => setVehicleQuery(e.target.value)}
+              placeholder="Search ride by brand or model (e.g., Nissan GT-R, Mazda RX-7, Tesla, Ford GT)..."
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+            />
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-1">

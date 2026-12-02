@@ -270,5 +270,285 @@ export const VERIFIED_VIDEOS: Record<string, VerifiedVideoEntry[]> = {
         "Understand why brands sometimes retire"
       ]
     }
+  ],
+  "ford": [
+    {
+      "youtubeId": "OODZxvpaqFc",
+      "title": "The Ford GT40 Started It. The Mustang GTD Finished it.",
+      "authorName": "OFF*CMBR",
+      "caption": "Explore Ford’s moving assembly line revolution, 720-HP Raptor trucks, and Mustang speed!",
+      "highlights": [
+        "See why the GT40 sits just 40 inches high",
+        "Watch Ford trucks carry 37-inch desert tires"
+      ]
+    },
+    {
+      "youtubeId": "PRKoOY4d930",
+      "title": "2026 Ford F-150 Raptor R - POV Test Drive (Binaural Audio)",
+      "authorName": "Winding Road Magazine",
+      "caption": "Explore Ford’s moving assembly line revolution, 720-HP Raptor trucks, and Mustang speed!",
+      "highlights": [
+        "See why the GT40 sits just 40 inches high",
+        "Watch Ford trucks carry 37-inch desert tires"
+      ]
+    }
+  ],
+  "tesla": [
+    {
+      "youtubeId": "f8F0OL5ydA4",
+      "title": "2023 Tesla Model S Plaid 0-60 MPH 0-130 MPH launch #acceleration #tesla #plaid",
+      "authorName": "SpeedTV",
+      "caption": "See how Tesla’s skateboard battery pack and high-RPM magnetic motors reinvented electric cars!",
+      "highlights": [
+        "See how 0-RPM electric torque crushes launches",
+        "Explore Cybertruck’s rear-wheel steering"
+      ]
+    },
+    {
+      "youtubeId": "Gz3kE0EbIXM",
+      "title": "Elon Musk: Cybertruck Steel Breaks the Machine – And Beats a Porsche While Towing One 🐘",
+      "authorName": "foundr.wisdom",
+      "caption": "See how Tesla’s skateboard battery pack and high-RPM magnetic motors reinvented electric cars!",
+      "highlights": [
+        "See how 0-RPM electric torque crushes launches",
+        "Explore Cybertruck’s rear-wheel steering"
+      ]
+    }
+  ],
+  "chevrolet": [
+    {
+      "youtubeId": "6MjWCEc4i_c",
+      "title": "What It's Like to LIVE with a 2026 Chevy Corvette ZR1 (POV)",
+      "authorName": "MilesPerHr",
+      "caption": "Trace 70+ years of Chevy small-block V8 legends, Camaros, and 440-mile electric trucks!",
+      "highlights": [
+        "Discover why Corvettes wear crossed race flags",
+        "Check out the 1963 Split-Window return"
+      ]
+    }
+  ],
+  "rivian": [
+    {
+      "youtubeId": "jQlSC4Ke89I",
+      "title": "My favorite Rivian R1T feature… the Gear Tunnel!",
+      "authorName": "Mike Kantorski",
+      "caption": "See why putting one electric motor on each tire gives instant 0-RPM trail rock-crawling torque!",
+      "highlights": [
+        "Discover hidden camp gear inside door handles & tunnels",
+        "Watch stadium headlights show charge progress"
+      ]
+    }
+  ],
+  "peterbilt": [
+    {
+      "youtubeId": "tfM3ibEiEsQ",
+      "title": "Custom Peterbilt 389 Rolling Shots | Long Hood and Tall Stacks",
+      "authorName": "The CT Trash Hauler ",
+      "caption": "Discover how compressed air holds open spring-loaded safety brakes on 40-ton Peterbilts!",
+      "highlights": [
+        "See why trucks release loud \"PSHHHT!\" air when parking",
+        "Spot twin chrome outside air filters"
+      ]
+    },
+    {
+      "youtubeId": "fbT_MFZLP9s",
+      "title": "How Air Brakes Work in Trucks | Full 3D Animation Explained",
+      "authorName": "3D Casual Learning",
+      "caption": "Discover how compressed air holds open spring-loaded safety brakes on 40-ton Peterbilts!",
+      "highlights": [
+        "See why trucks release loud \"PSHHHT!\" air when parking",
+        "Spot twin chrome outside air filters"
+      ]
+    }
+  ],
+  "kenworth": [
+    {
+      "youtubeId": "8ZY45bFJmV8",
+      "title": "1979 Kenworth W900 8v92 Detroit Diesel #truck #kenworth #detroitdiesel",
+      "authorName": "Allison Tyler",
+      "caption": "See why Kenworth switched America to diesels in 1933 and reshaped interstate aerodynamics!",
+      "highlights": [
+        "Spot the red shield KW \"bug\" ornament",
+        "Learn how T600 saved 20%+ highway diesel"
+      ]
+    },
+    {
+      "youtubeId": "8rSxRF4RuqQ",
+      "title": "Kenworth T680 Nexgen 🔥 #kw #trucking #semitruck #truck #t680 #kenworth #kw",
+      "authorName": "Piney Woods Kenworth ",
+      "caption": "See why Kenworth switched America to diesels in 1933 and reshaped interstate aerodynamics!",
+      "highlights": [
+        "Spot the red shield KW \"bug\" ornament",
+        "Learn how T600 saved 20%+ highway diesel"
+      ]
+    }
+  ],
+  "audi": [
+    {
+      "youtubeId": "-CRAfDCV3_s",
+      "title": "920HP Audi Quattro - AWD 5 Cylinder on STEROIDS! (Best Sounding Audi Ever?!)",
+      "authorName": "That Racing Channel",
+      "caption": "See why Audi’s four-wheel grip revolutionized snow rallying and electric desert racing!",
+      "highlights": [
+        "Hear the singing 5-cylinder Quattro",
+        "See how AWD beats 2WD on snow"
+      ]
+    },
+    {
+      "youtubeId": "D9DP60rV57o",
+      "title": "2500 HP Audi R8 V10 Huge Twin Turbos - EXTREME FAST ACCELERATION 0-380 km/h",
+      "authorName": "Car Acceleration TV",
+      "caption": "See why Audi’s four-wheel grip revolutionized snow rallying and electric desert racing!",
+      "highlights": [
+        "Hear the singing 5-cylinder Quattro",
+        "See how AWD beats 2WD on snow"
+      ]
+    }
+  ],
+  "volkswagen": [
+    {
+      "youtubeId": "BZJNvYX7_-k",
+      "title": "Outstandingly Original 1963 VW Beetle ♥️",
+      "authorName": "olliereads",
+      "caption": "Explore how Volkswagen shaped generations of Beetles, campers, hot hatches, and ultra-aero concepts!",
+      "highlights": [
+        "See air-cooled Beetle engineering",
+        "Check out the futuristic raindrop XL1"
+      ]
+    },
+    {
+      "youtubeId": "rt4v8tG1oJY",
+      "title": "2025 Volkswagen ID. Buzz | MotorWeek Road Test",
+      "authorName": "MotorWeek",
+      "caption": "Explore how Volkswagen shaped generations of Beetles, campers, hot hatches, and ultra-aero concepts!",
+      "highlights": [
+        "See air-cooled Beetle engineering",
+        "Check out the futuristic raindrop XL1"
+      ]
+    }
+  ],
+  "fiat": [
+    {
+      "youtubeId": "holD8Gmgkgc",
+      "title": "Lingotto: The Last Surviving Factory Rooftop Circuit (Yes, There Were Others)",
+      "authorName": "The Tim Traveller",
+      "caption": "Tour the Lingotto rooftop test oval and meet classic 500s alongside the singing 500e EV!",
+      "highlights": [
+        "See cars tested five stories in the air",
+        "Discover Abarth’s stinging 695"
+      ]
+    }
+  ],
+  "dodge": [
+    {
+      "youtubeId": "eITIfzbIt28",
+      "title": "Dodge Viper ACR Review // How Is This Even Legal",
+      "authorName": "Throttle House",
+      "caption": "Hear why Dodge builds the loudest supercharged muscle cars and aerodynamic winged Chargers!",
+      "highlights": [
+        "See how 23-inch Charger Daytona wings beat 200 mph",
+        "Meet the illuminated triangular Fratzog crest"
+      ]
+    },
+    {
+      "youtubeId": "7oQyCWkfyxQ",
+      "title": "Dodge Demon 170 popping wheelies!!! #dodge #demon",
+      "authorName": "Moparcrazyexotic",
+      "caption": "Hear why Dodge builds the loudest supercharged muscle cars and aerodynamic winged Chargers!",
+      "highlights": [
+        "See how 23-inch Charger Daytona wings beat 200 mph",
+        "Meet the illuminated triangular Fratzog crest"
+      ]
+    }
+  ],
+  "cadillac": [
+    {
+      "youtubeId": "K4XEuF1juFY",
+      "title": "Cadillac CT5-V Blackwing Exhaust! Sound ON 🔊",
+      "authorName": "Landmark Cadillac",
+      "caption": "Discover how Cadillac invented modern car convenience and built 205-mph luxury rockets!",
+      "highlights": [
+        "See how 1912 changed engine starting forever",
+        "Check out towering 1959 space-age fins"
+      ]
+    },
+    {
+      "youtubeId": "QrmgawQ8jjE",
+      "title": "Cadillac V-LMDh requires the  SOUND ON. #cadillac #shorts",
+      "authorName": "IMSA Official",
+      "caption": "Discover how Cadillac invented modern car convenience and built 205-mph luxury rockets!",
+      "highlights": [
+        "See how 1912 changed engine starting forever",
+        "Check out towering 1959 space-age fins"
+      ]
+    }
+  ],
+  "delorean": [
+    {
+      "youtubeId": "jPRVNSR6AZM",
+      "title": "The DeLorean DMC-12: Stainless Steel, Gullwing Doors",
+      "authorName": "Handbuilt Machines",
+      "caption": "Discover unpainted stainless panels, Lotus frames, and why it became a movie legend after closing!",
+      "highlights": [
+        "See how torsion-bar gullwings need only 11 inches clearance",
+        "Learn why 1980s speedos actually ended at 85 mph"
+      ]
+    }
+  ],
+  "honda": [
+    {
+      "youtubeId": "ZgmVLOHACXI",
+      "title": "Honda Got It Right | FL5 Civic Type R Track Review",
+      "authorName": "Jubbal & Cars Shorts",
+      "caption": "See why Honda builds everything from 9,000-RPM engines to jets and space-wedge EVs!",
+      "highlights": [
+        "Hear VTEC kick into high-RPM race mode",
+        "Learn how Ayrton Senna tuned the NSX"
+      ]
+    }
+  ],
+  "nissan": [
+    {
+      "youtubeId": "pOrDol2eq84",
+      "title": "NISSAN GTR R35 NISMO | TOP SPEED on AUTOBAHN by AutoTopNL",
+      "authorName": "AutoTopNL",
+      "caption": "Explore Nissan’s journey from 1970 Datsun 240Z to hand-built R35 GT-Rs and future EVs!",
+      "highlights": [
+        "Discover why GT-R engines carry a Takumi signature",
+        "See how CVT cone pulleys eliminate shift gaps"
+      ]
+    },
+    {
+      "youtubeId": "G5VT-mRAzgM",
+      "title": "NISSAN SKYLINE R34 GTR | RAW SOUND",
+      "authorName": "DerDaIst",
+      "caption": "Explore Nissan’s journey from 1970 Datsun 240Z to hand-built R35 GT-Rs and future EVs!",
+      "highlights": [
+        "Discover why GT-R engines carry a Takumi signature",
+        "See how CVT cone pulleys eliminate shift gaps"
+      ]
+    }
+  ],
+  "subaru": [
+    {
+      "youtubeId": "gKSw3si4Vwk",
+      "title": "Subaru Impreza WRC - SOUND #rally #imprezasti",
+      "authorName": "BurningPiston",
+      "caption": "See why sideways Boxer pistons and Symmetrical AWD make Subarus winter & gravel legends!",
+      "highlights": [
+        "Discover how Boxer pistons punch sideways",
+        "Spot the 6 Pleiades stars emblem"
+      ]
+    },
+    {
+      "youtubeId": "yDdJ2QDhORM",
+      "title": "Audi A6 vs Subaru Outback — Same AWD, Totally Different Truth",
+      "authorName": "CN-Offroad",
+      "caption": "See why sideways Boxer pistons and Symmetrical AWD make Subarus winter & gravel legends!",
+      "highlights": [
+        "Discover how Boxer pistons punch sideways",
+        "Spot the 6 Pleiades stars emblem"
+      ]
+    }
   ]
 };

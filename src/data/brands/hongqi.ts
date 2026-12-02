@@ -159,9 +159,6 @@ export const hongqiBrand: BrandSession = {
       isConcept: true,
     },
   ],
-  mechanicsLabId: 'turbo-boost',
-  mechanicsBrandTieIn:
-    'The Hongqi S9 pairs twin high-pressure turbochargers with instant electric boost — eliminating turbo lag completely!',
   videos: [
     {
       youtubeId: '5G8h9R1zX2E',

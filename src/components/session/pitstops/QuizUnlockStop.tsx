@@ -25,7 +25,9 @@ export const QuizUnlockStop: React.FC<QuizUnlockStopProps> = ({
     progress.completedBrands.includes(brand.id)
   );
 
-  const labMeta = MECHANICS_LABS_META[brand.mechanicsLabId];
+  const labMeta = brand.mechanicsLabId
+    ? MECHANICS_LABS_META[brand.mechanicsLabId]
+    : null;
   const currentQ = brand.quiz[qIndex];
   const isCorrect = selectedOption === currentQ?.correctIndex;
 
@@ -53,7 +55,7 @@ export const QuizUnlockStop: React.FC<QuizUnlockStopProps> = ({
       completeBrandSession(
         brand.id,
         brand.flagships.map((f) => f.id),
-        labMeta.badgeId
+        labMeta?.badgeId
       );
       setUnlockedNow(true);
     }
@@ -85,7 +87,9 @@ export const QuizUnlockStop: React.FC<QuizUnlockStopProps> = ({
             {brand.flagEmoji} {brand.name} Mastered!
           </h3>
           <p className="text-slate-200 max-w-xl mx-auto text-sm sm:text-base">
-            Awesome engineering work! You just unlocked {brand.flagships.length} collectible Trading Cards for Stat Showdown, your {brand.country} Passport Stamp, and the {labMeta.badgeName} badge!
+            {labMeta
+              ? `Awesome engineering work! You just unlocked ${brand.flagships.length} collectible Trading Cards for Stat Showdown, your ${brand.country} Passport Stamp, and the ${labMeta.badgeName} badge!`
+              : `Awesome mission work! You just unlocked ${brand.flagships.length} collectible Trading Cards for Stat Showdown and your ${brand.country} Passport Stamp!`}
           </p>
 
           <div className="grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto pt-2">
@@ -96,13 +100,23 @@ export const QuizUnlockStop: React.FC<QuizUnlockStopProps> = ({
               </div>
               <div className="text-xs text-slate-300">{brand.country} ({brand.name})</div>
             </div>
-            <div className="bg-slate-950/80 border border-sky-400/40 rounded-2xl p-4">
-              <div className="text-3xl mb-1">{labMeta.badgeEmoji}</div>
-              <div className="font-display font-bold text-sky-300">
-                {labMeta.badgeName}
+            {labMeta ? (
+              <div className="bg-slate-950/80 border border-sky-400/40 rounded-2xl p-4">
+                <div className="text-3xl mb-1">{labMeta.badgeEmoji}</div>
+                <div className="font-display font-bold text-sky-300">
+                  {labMeta.badgeName}
+                </div>
+                <div className="text-xs text-slate-300">{labMeta.shortTitle}</div>
               </div>
-              <div className="text-xs text-slate-300">{labMeta.shortTitle}</div>
-            </div>
+            ) : (
+              <div className="bg-slate-950/80 border border-sky-400/40 rounded-2xl p-4">
+                <div className="text-3xl mb-1">🏆</div>
+                <div className="font-display font-bold text-sky-300">
+                  Brand Expert
+                </div>
+                <div className="text-xs text-slate-300">{brand.name} History Mastered</div>
+              </div>
+            )}
             <div className="bg-slate-950/80 border border-emerald-400/40 rounded-2xl p-4">
               <div className="text-3xl mb-1">🃏</div>
               <div className="font-display font-bold text-emerald-300">

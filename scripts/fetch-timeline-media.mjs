@@ -6,6 +6,16 @@ const ROOT = process.cwd();
 const OUT_FILE = path.join(ROOT, 'src', 'data', 'timelineMedia.ts');
 const USER_AGENT =
   'TurboAtlasEduApp/1.0 (https://github.com/edwinyu2005/turbo-atlas; educational-app)';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchWithRetry(url, options = {}, retries = 3) {
+  for (let i = 0; i <= retries; i++) {
+    const res = await fetch(url, options);
+    if (res.status !== 429 && res.status < 500) return res;
+    await sleep(600 * (i + 1));
+  }
+  return fetch(url, options);
+}
 
 function walkTsFiles(dir) {
   const results = [];
@@ -73,7 +83,7 @@ async function fetchWikiBatch(titles) {
   url.searchParams.set('redirects', '1');
   url.searchParams.set('format', 'json');
 
-  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+  const res = await fetchWithRetry(url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) return new Map();
   const data = await res.json();
 
@@ -116,7 +126,7 @@ async function searchWikiFallback(query) {
   url.searchParams.set('srsearch', query);
   url.searchParams.set('srlimit', '1');
   url.searchParams.set('format', 'json');
-  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+  const res = await fetchWithRetry(url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) return null;
   const data = await res.json();
   const hit = data?.query?.search?.[0]?.title;
@@ -137,7 +147,7 @@ async function fetchCommonsSearchImage(query) {
   url.searchParams.set('iiurlwidth', '960');
   url.searchParams.set('format', 'json');
 
-  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+  const res = await fetchWithRetry(url, { headers: { 'User-Agent': USER_AGENT } });
   if (!res.ok) return null;
   const data = await res.json();
   const pages = Object.values(data?.query?.pages || {});
@@ -249,6 +259,7 @@ async function main() {
           pageTitle,
         };
       }
+      await sleep(75);
     }
   }
 

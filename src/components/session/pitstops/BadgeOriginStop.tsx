@@ -78,23 +78,35 @@ export const BadgeOriginStop: React.FC<BadgeOriginStopProps> = ({ brand }) => {
           </div>
 
           <div className="flex flex-col items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleRev}
-              className="w-full sm:w-56 py-5 px-5 rounded-3xl font-display font-bold text-lg text-slate-950 shadow-xl flex flex-col items-center gap-1.5 cursor-pointer transition hover:scale-105 active:scale-95"
-              style={{
-                background: `linear-gradient(135deg, ${brand.accentPrimary}, ${brand.accentSecondary})`,
-              }}
-            >
-              <Volume2 className="w-8 h-8" />
-              <span>{revving ? 'VROOOOM!' : 'Press to Start Engine!'}</span>
-              <span className="text-[11px] font-sans font-extrabold uppercase opacity-80">
-                Real {brand.soundProfile.toUpperCase()} Recording
-              </span>
-            </button>
-            {REAL_AUDIO_CLIPS[brand.soundProfile] && (
-              <div className="text-[10px] text-slate-400 text-center max-w-[14rem] leading-tight">
-                🎧 {REAL_AUDIO_CLIPS[brand.soundProfile].title.replace(/\s*\([^)]*\)\.\w+$/, '')}
+            {REAL_AUDIO_CLIPS[brand.soundProfile] ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleRev}
+                  className="w-full sm:w-56 py-5 px-5 rounded-3xl font-display font-bold text-lg text-slate-950 shadow-xl flex flex-col items-center gap-1.5 cursor-pointer transition hover:scale-105 active:scale-95"
+                  style={{
+                    background: `linear-gradient(135deg, ${brand.accentPrimary}, ${brand.accentSecondary})`,
+                  }}
+                >
+                  <Volume2 className="w-8 h-8" />
+                  <span>{revving ? 'VROOOOM!' : 'Press to Start Engine!'}</span>
+                  <span className="text-[11px] font-sans font-extrabold uppercase opacity-80">
+                    Real {brand.soundProfile.toUpperCase()} Recording
+                  </span>
+                </button>
+                <div className="text-[10px] text-slate-400 text-center max-w-[14rem] leading-tight">
+                  🎧 {REAL_AUDIO_CLIPS[brand.soundProfile].title.replace(/\s*\([^)]*\)\.\w+$/, '')}
+                </div>
+              </>
+            ) : (
+              <div className="w-full sm:w-56 py-5 px-5 rounded-3xl bg-slate-950/90 border-2 border-emerald-400/50 text-center flex flex-col items-center gap-1.5 shadow-xl">
+                <div className="text-3xl">⚡</div>
+                <div className="font-display font-bold text-base text-emerald-300">
+                  Whisper-Quiet Electric Drive
+                </div>
+                <div className="text-[11px] text-slate-300 leading-snug">
+                  Zero pistons, zero exhaust noise — pure silent magnetic torque!
+                </div>
               </div>
             )}
           </div>

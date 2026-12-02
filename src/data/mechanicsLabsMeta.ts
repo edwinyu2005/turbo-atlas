@@ -288,6 +288,66 @@ export const MECHANICS_LABS_META: Record<MechanicsLabId, MechanicsLabMeta> = {
     funFact:
       'A gas engine + gearbox has over 2,000 moving parts, while an electric motor drivetrain can have fewer than 20!',
   },
+  'cvt-transmission': {
+    id: 'cvt-transmission',
+    title: 'Nissan Xtronic CVT (Steel Belt & Cone Pulleys)',
+    shortTitle: 'Stepless CVT',
+    badgeId: 'badge-cvt',
+    badgeName: 'Belt-Drive Wizard',
+    badgeEmoji: '♾️',
+    difficulty: 'Pro Tuner',
+    summary:
+      'Trade stepped gear teeth for two squeezing cone pulleys and a flexible steel belt — unlocking infinite smooth ratios with zero shift pauses!',
+    threeSteps: [
+      {
+        title: '1. Twin Conical Pulleys',
+        detail: 'Instead of fixed cog wheels, two cone-shaped pulley halves slide closer together or farther apart.',
+        emoji: '🔻',
+      },
+      {
+        title: '2. Pushing Steel V-Belt',
+        detail: 'Hundreds of stacked steel blocks clamp tightly inside the cones to transfer power smoothly.',
+        emoji: '⛓️',
+      },
+      {
+        title: '3. Infinite Ratio Sweet Spot',
+        detail: 'Squeezing cones changes speed smoothly like a bicycle derailleur with zero gaps — holding ideal RPM!',
+        emoji: '♾️',
+      },
+    ],
+    funFact:
+      'Nissan helped pioneer high-torque steel-belt CVTs across millions of family cars, keeping the engine in its quietest or strongest RPM band automatically!',
+  },
+  'rotary-wankel': {
+    id: 'rotary-wankel',
+    title: 'Mazda Wankel Rotary (Spinning Triangle Power)',
+    shortTitle: 'Wankel Rotary',
+    badgeId: 'badge-rotary',
+    badgeName: 'Apex Seal Master',
+    badgeEmoji: '🔺',
+    difficulty: 'Master Engineer',
+    summary:
+      'Ditch up-and-down pistons completely! Watch a rounded triangle spin smoothly inside a peanut-shaped chamber doing 3 strokes at once!',
+    threeSteps: [
+      {
+        title: '1. Spinning Reuleaux Rotor',
+        detail: 'A curved triangle spins cleanly in one direction — eliminating slamming piston reversals!',
+        emoji: '🔺',
+      },
+      {
+        title: '2. All 3 Faces Work Together',
+        detail: 'Each of the 3 rotor sides acts as its own moving cylinder chamber simultaneously!',
+        emoji: '🔥',
+      },
+      {
+        title: '3. Screaming 9,000 RPM Turbine',
+        detail: 'With only three main moving parts in a two-rotor 13B, Mazda won Le Mans overall in 1991 with a 4-rotor!',
+        emoji: '🏁',
+      },
+    ],
+    funFact:
+      'Mazda’s 1991 Le Mans-winning 787B quad-rotor engine screamed cleanly past 9,000 RPM and became the ONLY Japanese car to win Le Mans overall until 2018!',
+  },
 };
 
 export const MECHANICS_LABS_LIST = Object.values(MECHANICS_LABS_META);

@@ -27,7 +27,9 @@ export type MechanicsLabId =
   | 'air-brakes'
   | 'gear-ratios'
   | 'hybrid-hev'
-  | 'electric-ev';
+  | 'electric-ev'
+  | 'cvt-transmission'
+  | 'rotary-wankel';
 
 export type RegionId = 'Europe' | 'Asia' | 'North America' | 'Oceania & More';
 
@@ -164,8 +166,8 @@ export interface BrandSession {
     legacyToday: string;
   };
   flagships: FlagshipVehicle[];
-  mechanicsLabId: MechanicsLabId;
-  mechanicsBrandTieIn: string;
+  mechanicsLabId?: MechanicsLabId;
+  mechanicsBrandTieIn?: string;
   videos: BrandVideoClip[];
   funFacts: FunFactCard[];
   spotterGuide: {

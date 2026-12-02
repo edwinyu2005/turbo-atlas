@@ -7,6 +7,7 @@ import {
   Clock,
   Play,
   Shuffle,
+  RotateCcw,
 } from 'lucide-react';
 import type {
   BrandSession,
@@ -41,7 +42,8 @@ type TypeFilter =
 export const WorldAtlasView: React.FC<WorldAtlasViewProps> = ({
   onStartSession,
 }) => {
-  const { progress } = useProgress();
+  const { progress, resetBrandProgress } = useProgress();
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [regionFilter, setRegionFilter] = useState<'all' | RegionId>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -135,7 +137,7 @@ export const WorldAtlasView: React.FC<WorldAtlasViewProps> = ({
               Explore Cars, Trucks & Mechanics Around the World!
             </h1>
             <p className="text-slate-300 text-sm sm:text-base">
-              Pick one of the <strong className="text-amber-300">12 Full Interactive Sessions</strong> for a 7-Pit-Stop mission with real photos, playable engine labs & quizzes — or tap any pin across the <strong className="text-sky-300">{QUICK_PEEK_BRANDS.length}+ World Atlas brands</strong>!
+              Pick one of the <strong className="text-amber-300">{DEEP_BRANDS.length} Full Interactive Sessions</strong> for a multi-stop mission with real photos, playable engine labs & quizzes — or tap any pin across the <strong className="text-sky-300">{QUICK_PEEK_BRANDS.length} Quick-Peek Atlas brands</strong>!
             </p>
           </div>
 
@@ -178,7 +180,7 @@ export const WorldAtlasView: React.FC<WorldAtlasViewProps> = ({
             {(
               [
                 ['all', `All (${totalBrands})`],
-                ['deep', '⭐ 12 Full Sessions'],
+                ['deep', `⭐ ${DEEP_BRANDS.length} Full Sessions`],
                 ['disappeared', `⏳ Disappeared (${disappearedCount})`],
                 ['active', '✅ Active Only'],
               ] as Array<[StatusFilter, string]>
@@ -273,15 +275,26 @@ export const WorldAtlasView: React.FC<WorldAtlasViewProps> = ({
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredDeep.map((brand: BrandSession) => {
+              const totalStops = brand.mechanicsLabId ? 7 : 6;
               const stopsDone = progress.completedPitStops[brand.id]?.length ?? 0;
               const isCompleted = progress.completedBrands.includes(brand.id);
+              const hasProgress = stopsDone > 0 || isCompleted;
+              const isConfirmingReset = confirmResetId === brand.id;
               return (
-                <button
+                <div
                   key={brand.id}
-                  type="button"
                   onClick={() => {
                     soundEngine.playClick();
                     onStartSession(brand.id);
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      soundEngine.playClick();
+                      onStartSession(brand.id);
+                    }
                   }}
                   className="text-left group relative overflow-hidden rounded-3xl bg-slate-900 border-2 border-slate-700/80 hover:border-amber-400/80 p-5 transition hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-3 shadow-lg"
                 >
@@ -324,6 +337,11 @@ export const WorldAtlasView: React.FC<WorldAtlasViewProps> = ({
 
                   <div className="space-y-2 pt-2">
                     <div className="flex flex-wrap gap-1">
+                      {brand.mechanicsLabId && (
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                          🔧 Lab
+                        </span>
+                      )}
                       {brand.powertrains.map((pt) => (
                         <span
                           key={pt}
@@ -342,17 +360,47 @@ export const WorldAtlasView: React.FC<WorldAtlasViewProps> = ({
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-800">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
                       <span className="text-xs text-slate-400 font-semibold">
-                        Pit Stops: {stopsDone}/7
+                        Pit Stops: {Math.min(stopsDone, totalStops)}/{totalStops}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-0.5 transition">
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        Start Mission
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {hasProgress && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              soundEngine.playClick();
+                              if (!isConfirmingReset) {
+                                setConfirmResetId(brand.id);
+                                window.setTimeout(() => {
+                                  setConfirmResetId((cur) =>
+                                    cur === brand.id ? null : cur
+                                  );
+                                }, 4000);
+                              } else {
+                                resetBrandProgress(brand.id);
+                                setConfirmResetId(null);
+                              }
+                            }}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1 cursor-pointer transition ${
+                              isConfirmingReset
+                                ? 'bg-rose-500 text-white border-rose-300'
+                                : 'bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border-rose-400/40'
+                            }`}
+                          >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>{isConfirmingReset ? 'Confirm?' : 'Reset'}</span>
+                          </button>
+                        )}
+                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300 group-hover:translate-x-0.5 transition">
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          Start Mission
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>

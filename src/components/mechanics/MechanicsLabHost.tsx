@@ -14,6 +14,8 @@ import { AirBrakesLab } from './AirBrakesLab';
 import { GearRatiosLab } from './GearRatiosLab';
 import { HybridHevLab } from './HybridHevLab';
 import { ElectricEvLab } from './ElectricEvLab';
+import { CvtTransmissionLab } from './CvtTransmissionLab';
+import { RotaryWankelLab } from './RotaryWankelLab';
 
 interface MechanicsLabHostProps {
   labId: MechanicsLabId;
@@ -83,6 +85,8 @@ export const MechanicsLabHost: React.FC<MechanicsLabHostProps> = ({
         {labId === 'gear-ratios' && <GearRatiosLab />}
         {labId === 'hybrid-hev' && <HybridHevLab />}
         {labId === 'electric-ev' && <ElectricEvLab />}
+        {labId === 'cvt-transmission' && <CvtTransmissionLab />}
+        {labId === 'rotary-wankel' && <RotaryWankelLab />}
       </div>
 
       {/* How It Works in 3 Steps + Fun Fact */}

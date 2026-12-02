@@ -15,25 +15,30 @@ export const VideoTheaterStop: React.FC<VideoTheaterStopProps> = ({ brand }) => 
   const [clipIdx, setClipIdx] = useState(0);
 
   const verifiedList = VERIFIED_VIDEOS[brand.id];
-  const clips =
-    verifiedList && verifiedList.length > 0
-      ? verifiedList.map((v) => ({
-          youtubeId: v.youtubeId,
-          title: v.title,
-          authorName: v.authorName,
-          caption: v.caption,
-          highlights: v.highlights,
-        }))
-      : brand.videos.map((v) => ({
-          youtubeId: v.youtubeId,
-          title: v.title,
-          authorName: 'YouTube',
-          caption: v.caption,
-          highlights: v.highlights,
-        }));
+  const hasVerifiedEmbeds = Boolean(verifiedList && verifiedList.length > 0);
+  const clips = hasVerifiedEmbeds
+    ? verifiedList!.map((v) => ({
+        youtubeId: v.youtubeId,
+        title: v.title,
+        authorName: v.authorName,
+        caption: v.caption,
+        highlights: v.highlights,
+        verified: true,
+      }))
+    : brand.videos.map((v) => ({
+        youtubeId: v.youtubeId,
+        title: v.title,
+        authorName: 'YouTube Search',
+        caption: v.caption,
+        highlights: v.highlights,
+        verified: false,
+      }));
 
   const safeIdx = Math.min(clipIdx, Math.max(0, clips.length - 1));
   const activeClip = clips[safeIdx];
+  const searchQuery = encodeURIComponent(
+    `${brand.name} ${brand.flagships[0]?.name ?? 'cars'} official`
+  );
 
   return (
     <div className="space-y-5">
@@ -45,10 +50,12 @@ export const VideoTheaterStop: React.FC<VideoTheaterStopProps> = ({ brand }) => 
               <span>Action Theater: See {brand.name} in Motion!</span>
             </h3>
             <p className="text-sm text-slate-300 mt-0.5">
-              Verified playable video clips — switch between clips below or open directly on YouTube!
+              {hasVerifiedEmbeds
+                ? 'Verified playable video clips — switch between clips below or open directly on YouTube!'
+                : `Inspect ${brand.name}'s action storyboard highlights or jump straight to YouTube videos!`}
             </p>
           </div>
-          {progress.showVideos && (
+          {progress.showVideos && hasVerifiedEmbeds && (
             <button
               type="button"
               onClick={() => setFallbackMode((f) => !f)}
@@ -64,7 +71,7 @@ export const VideoTheaterStop: React.FC<VideoTheaterStopProps> = ({ brand }) => 
           <div className="flex flex-wrap gap-2">
             {clips.map((c, idx) => (
               <button
-                key={c.youtubeId}
+                key={`${c.youtubeId}-${idx}`}
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
@@ -91,21 +98,32 @@ export const VideoTheaterStop: React.FC<VideoTheaterStopProps> = ({ brand }) => 
                   {activeClip.title}
                 </h4>
                 <div className="text-xs text-slate-400">
-                  Channel: <span className="text-slate-200 font-semibold">{activeClip.authorName}</span>
+                  Source:{' '}
+                  <span className="text-slate-200 font-semibold">
+                    {activeClip.authorName}
+                  </span>
                 </div>
               </div>
               <a
-                href={`https://www.youtube.com/watch?v=${activeClip.youtubeId}`}
+                href={
+                  activeClip.verified
+                    ? `https://www.youtube.com/watch?v=${activeClip.youtubeId}`
+                    : `https://www.youtube.com/results?search_query=${searchQuery}`
+                }
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-bold text-rose-200"
               >
-                <span>Watch on YouTube</span>
+                <span>
+                  {activeClip.verified
+                    ? 'Watch on YouTube'
+                    : `Watch ${brand.name} Videos on YouTube`}
+                </span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
 
-            {progress.showVideos && !fallbackMode ? (
+            {activeClip.verified && progress.showVideos && !fallbackMode ? (
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-slate-700">
                 <iframe
                   key={activeClip.youtubeId}
@@ -120,9 +138,11 @@ export const VideoTheaterStop: React.FC<VideoTheaterStopProps> = ({ brand }) => 
               <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950/70 border border-slate-700 p-6 text-center space-y-3">
                 <div className="text-4xl">🎬</div>
                 <div className="font-display text-lg font-bold text-white">
-                  {progress.showVideos
-                    ? 'Offline Action Storyboard'
-                    : 'Video Embeds Turned Off in Settings'}
+                  {activeClip.verified
+                    ? progress.showVideos
+                      ? 'Offline Action Storyboard'
+                      : 'Video Embeds Turned Off in Settings'
+                    : `${brand.name} Action Storyboard`}
                 </div>
                 <p className="text-sm text-slate-300 max-w-lg mx-auto">
                   {activeClip.caption}

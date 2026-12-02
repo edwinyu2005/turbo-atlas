@@ -172,9 +172,6 @@ export const pontiacBrand: BrandSession = {
       isConcept: true,
     },
   ],
-  mechanicsLabId: 'four-stroke',
-  mechanicsBrandTieIn:
-    'Pontiac’s 4-stroke V8 muscle engines packed huge displacement cylinders — producing massive low-down rumble and rear-tire smoke!',
   videos: [
     {
       youtubeId: 'g7K2mP5nL8s',

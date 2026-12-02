@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, Lock } from 'lucide-react';
+import { Star, Lock, RotateCcw } from 'lucide-react';
 import { ALL_FLAGSHIP_CARDS, DEEP_BRANDS } from '../../data/brands';
 import { FLAGSHIP_EXTRA_SPECS } from '../../data/flagshipExtraSpecs';
 import { QUICK_PEEK_BRANDS } from '../../data/quickPeekBrands';
@@ -15,9 +15,10 @@ interface GaragePassportViewProps {
 export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
   onStartBrand,
 }) => {
-  const { progress, rank } = useProgress();
+  const { progress, rank, resetBrandProgress } = useProgress();
   const [subTab, setSubTab] = useState<'cards' | 'passport' | 'badges'>('cards');
   const [flippedCard, setFlippedCard] = useState<Record<string, boolean>>({});
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
 
   const unlockedSet = new Set(progress.unlockedCards);
   const unlockedList = ALL_FLAGSHIP_CARDS.filter((c) => unlockedSet.has(c.id));
@@ -53,7 +54,7 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                 {rank.title}
               </h2>
               <div className="text-xs text-slate-300 mt-0.5">
-                {progress.xp} XP • {progress.completedBrands.length}/12 Brands Mastered •{' '}
+                {progress.xp} XP • {progress.completedBrands.length}/{DEEP_BRANDS.length} Brands Mastered •{' '}
                 {progress.showdownWins} Showdown Wins
               </div>
             </div>
@@ -78,7 +79,7 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
           {(
             [
               ['cards', `🃏 Trading Cards (${unlockedList.length}/${ALL_FLAGSHIP_CARDS.length})`],
-              ['passport', `🛂 World Passport (${progress.completedBrands.length}/12)`],
+              ['passport', `🛂 World Passport (${progress.completedBrands.length}/${DEEP_BRANDS.length})`],
               ['badges', `🏅 Badges & Wishlist (${progress.earnedBadges.length})`],
             ] as const
           ).map(([id, label]) => (
@@ -111,7 +112,7 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                 Your Garage Is Waiting!
               </h3>
               <p className="text-sm text-slate-300 max-w-md mx-auto">
-                Complete any brand’s 7-Pit-Stop Mission to unlock all 4 of its glossy collectible Flagship Cards!
+                Complete any brand’s Interactive Mission to unlock all 4 of its glossy collectible Flagship Cards!
               </p>
               <button
                 type="button"
@@ -240,15 +241,24 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {DEEP_BRANDS.map((brand) => {
             const stamped = progress.completedBrands.includes(brand.id);
+            const hasStops = (progress.completedPitStops[brand.id]?.length ?? 0) > 0;
+            const confirming = confirmResetId === brand.id;
             return (
-              <button
+              <div
                 key={brand.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => onStartBrand(brand.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onStartBrand(brand.id);
+                  }
+                }}
                 className={`p-5 rounded-3xl border-2 text-left transition cursor-pointer flex items-center justify-between gap-3 ${
                   stamped
                     ? 'bg-emerald-950/30 border-emerald-400 shadow-lg'
-                    : 'bg-slate-900/75 border-slate-800 hover:border-slate-600 opacity-75'
+                    : 'bg-slate-900/75 border-slate-800 hover:border-slate-600 opacity-85'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -262,14 +272,44 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                     </div>
                   </div>
                 </div>
-                {stamped ? (
-                  <div className="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-black uppercase -rotate-6 shadow">
-                    STAMPED ✓
-                  </div>
-                ) : (
-                  <Lock className="w-5 h-5 text-slate-500" />
-                )}
-              </button>
+                <div className="flex flex-col items-end gap-1.5 shrink-0">
+                  {stamped ? (
+                    <div className="px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-black uppercase -rotate-6 shadow">
+                      STAMPED ✓
+                    </div>
+                  ) : (
+                    <Lock className="w-5 h-5 text-slate-500" />
+                  )}
+                  {(stamped || hasStops) && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        soundEngine.playClick();
+                        if (!confirming) {
+                          setConfirmResetId(brand.id);
+                          window.setTimeout(() => {
+                            setConfirmResetId((cur) =>
+                              cur === brand.id ? null : cur
+                            );
+                          }, 4000);
+                        } else {
+                          resetBrandProgress(brand.id);
+                          setConfirmResetId(null);
+                        }
+                      }}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border inline-flex items-center gap-1 cursor-pointer ${
+                        confirming
+                          ? 'bg-rose-500 text-white border-rose-300'
+                          : 'bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border-rose-400/40'
+                      }`}
+                    >
+                      <RotateCcw className="w-2.5 h-2.5" />
+                      <span>{confirming ? 'Confirm?' : 'Reset'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             );
           })}
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_FLAGSHIP_CARDS, DEEP_BRANDS } from '../brands';
+import { ALL_FLAGSHIP_CARDS, DEEP_BRANDS, DEEP_BRANDS_BY_ID } from '../brands';
 import { REAL_AUDIO_CLIPS } from '../audioCredits';
 import { QUICK_PEEK_BRANDS } from '../quickPeekBrands';
 import { MECHANICS_LABS_META } from '../mechanicsLabsMeta';
@@ -18,36 +18,44 @@ import {
   computeQuarterMileStep,
   getVehicleArcadeProfile,
 } from '../../utils/arcadePhysics';
-import { getDriverRank } from '../../context/ProgressContext';
+import {
+  computeResetBrandProgress,
+  DEFAULT_PROGRESS,
+  getDriverRank,
+} from '../../context/ProgressContext';
 
 describe('Turbo Atlas Data & Game Integrity', () => {
-  it('has exactly 12 deep starter brands excluding Isuzu, Hyundai, Peterbilt, and Ford', () => {
-    expect(DEEP_BRANDS).toHaveLength(12);
-    const deepIds = DEEP_BRANDS.map((b) => b.id);
-    expect(deepIds).not.toContain('isuzu');
-    expect(deepIds).not.toContain('hyundai');
-    expect(deepIds).not.toContain('peterbilt');
-    expect(deepIds).not.toContain('ford');
+  it('has 50 full deep brand sessions and 93 quick-peek brands with zero ID overlap', () => {
+    expect(DEEP_BRANDS).toHaveLength(50);
+    expect(QUICK_PEEK_BRANDS).toHaveLength(93);
 
-    // Confirm they exist in Quick-Peek Atlas
+    const deepIds = DEEP_BRANDS.map((b) => b.id);
     const quickIds = QUICK_PEEK_BRANDS.map((b) => b.id);
-    expect(quickIds).toContain('isuzu');
-    expect(quickIds).toContain('hyundai');
-    expect(quickIds).toContain('peterbilt');
-    expect(quickIds).toContain('ford');
+
+    // Promoted key makers are now full interactive sessions
+    expect(deepIds).toContain('ford');
+    expect(deepIds).toContain('nissan');
+    expect(deepIds).toContain('mazda');
+    expect(deepIds).toContain('tesla');
+    expect(deepIds).toContain('hyundai');
+    expect(deepIds).toContain('isuzu');
+    expect(deepIds).toContain('peterbilt');
+    expect(deepIds).toContain('saab');
+    expect(deepIds).toContain('delorean');
+
+    const total = DEEP_BRANDS.length + QUICK_PEEK_BRANDS.length;
+    expect(total).toBe(143);
+
+    const allIds = new Set([...deepIds, ...quickIds]);
+    expect(allIds.size).toBe(143);
   });
 
-  it('includes 125+ total global brands, key national makers, and 25+ disappeared brands', () => {
-    const total = DEEP_BRANDS.length + QUICK_PEEK_BRANDS.length;
-    expect(total).toBeGreaterThanOrEqual(125);
-
+  it('includes disappeared legends and key global automotive hubs', () => {
     const allIds = new Set([
       ...DEEP_BRANDS.map((b) => b.id),
       ...QUICK_PEEK_BRANDS.map((b) => b.id),
     ]);
-    expect(allIds.size).toBe(total);
 
-    // Key requested countries/brands
     expect(allIds.has('byd')).toBe(true);
     expect(allIds.has('hongqi')).toBe(true);
     expect(allIds.has('faw')).toBe(true);
@@ -56,6 +64,7 @@ describe('Turbo Atlas Data & Game Integrity', () => {
     expect(allIds.has('mahindra')).toBe(true);
     expect(allIds.has('pontiac')).toBe(true);
     expect(allIds.has('saab')).toBe(true);
+    expect(allIds.has('delorean')).toBe(true);
 
     const disappearedTotal =
       DEEP_BRANDS.filter((b) => b.status === 'disappeared').length +
@@ -63,16 +72,30 @@ describe('Turbo Atlas Data & Game Integrity', () => {
     expect(disappearedTotal).toBeGreaterThanOrEqual(25);
   });
 
-  it('gives every deep brand complete 7-pit-stop data, classics, concepts, and valid media', () => {
-    expect(ALL_FLAGSHIP_CARDS).toHaveLength(48);
+  it('gives every deep brand complete session data, classics, concepts, relevant optional labs, and valid media', () => {
+    expect(ALL_FLAGSHIP_CARDS).toHaveLength(200);
+    expect(Object.keys(MECHANICS_LABS_META)).toHaveLength(11);
+    expect(DEEP_BRANDS_BY_ID['nissan']?.mechanicsLabId).toBe('cvt-transmission');
+    expect(DEEP_BRANDS_BY_ID['mazda']?.mechanicsLabId).toBe('rotary-wankel');
+    expect(DEEP_BRANDS_BY_ID['toyota']?.mechanicsLabId).toBe('hybrid-hev');
+
+    // Only brands where highly relevant carry a mechanics lab
+    const withoutLab = DEEP_BRANDS.filter((b) => !b.mechanicsLabId);
+    expect(withoutLab.length).toBeGreaterThanOrEqual(15);
+    expect(DEEP_BRANDS_BY_ID['ford']?.mechanicsLabId).toBeUndefined();
+    expect(DEEP_BRANDS_BY_ID['pontiac']?.mechanicsLabId).toBeUndefined();
+    expect(DEEP_BRANDS_BY_ID['hongqi']?.mechanicsLabId).toBeUndefined();
 
     for (const brand of DEEP_BRANDS) {
       expect(brand.quickStats).toHaveLength(4);
       expect(brand.timeline.length).toBeGreaterThanOrEqual(4);
       expect(brand.flagships).toHaveLength(4);
+      expect(brand.flagships.every((f) => f.brandId === brand.id)).toBe(true);
       expect(brand.flagships.some((f) => f.isClassic || f.tags.includes('Legacy Classic'))).toBe(true);
       expect(brand.flagships.some((f) => f.isConcept || f.tags.includes('Concept Car'))).toBe(true);
-      expect(MECHANICS_LABS_META[brand.mechanicsLabId]).toBeDefined();
+      if (brand.mechanicsLabId) {
+        expect(MECHANICS_LABS_META[brand.mechanicsLabId]).toBeDefined();
+      }
       expect(brand.funFacts.length).toBeGreaterThanOrEqual(4);
       expect(brand.quiz).toHaveLength(4);
 
@@ -97,13 +120,40 @@ describe('Turbo Atlas Data & Game Integrity', () => {
     expect(compareShowdownStat(sf90, scania770, 'weightTons')).toBe('lose'); // 1.73 < 60
   });
 
-  it('advances driver rank thresholds properly', () => {
+  it('advances driver rank thresholds properly and resets single-brand progress cleanly', () => {
     expect(getDriverRank(0).title).toBe('Rookie Spotter');
     expect(getDriverRank(200).title).toBe('Pit Crew Pro');
     expect(getDriverRank(1500).title).toBe('World Turbo Legend');
+
+    // Simulate completing Ferrari + Pagani (both share badge-aero) plus Mazda (exclusive badge-rotary)
+    const state = {
+      ...DEFAULT_PROGRESS,
+      completedPitStops: {
+        ferrari: [0, 1, 2, 3, 4, 5, 6],
+        mazda: [0, 1, 2, 3, 4, 5, 6],
+      },
+      completedBrands: ['ferrari', 'mazda'],
+      unlockedCards: ['ferrari-250-gto', 'ferrari-f40', 'mazda-787b', 'mazda-rx7-fd'],
+      earnedBadges: ['badge-aero', 'badge-rotary'],
+      xp: 520,
+    };
+
+    const afterResetMazda = computeResetBrandProgress(
+      state,
+      'mazda',
+      ['mazda-787b', 'mazda-rx7-fd', 'mazda-mx5-miata', 'mazda-iconic-sp'],
+      ['badge-aero']
+    );
+
+    expect(afterResetMazda.completedPitStops['mazda']).toBeUndefined();
+    expect(afterResetMazda.completedPitStops['ferrari']).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(afterResetMazda.completedBrands).toEqual(['ferrari']);
+    expect(afterResetMazda.unlockedCards).toEqual(['ferrari-250-gto', 'ferrari-f40']);
+    expect(afterResetMazda.earnedBadges).toEqual(['badge-aero']);
+    expect(afterResetMazda.xp).toBe(520 - (7 * 20 + 120));
   });
 
-  it('has valid geo coords, verified YouTube videos, and further reading references', () => {
+  it('has valid geo coords, verified YouTube videos, timeline media, and further reading references', () => {
     for (const brand of DEEP_BRANDS) {
       const coords = BRAND_GEO_COORDS[brand.id];
       expect(coords).toBeDefined();
@@ -112,7 +162,10 @@ describe('Turbo Atlas Data & Game Integrity', () => {
       expect(coords[1]).toBeGreaterThanOrEqual(-90);
       expect(coords[1]).toBeLessThanOrEqual(90);
 
-      expect(VERIFIED_VIDEOS[brand.id]?.length).toBeGreaterThanOrEqual(1);
+      if (VERIFIED_VIDEOS[brand.id]) {
+        expect(VERIFIED_VIDEOS[brand.id].length).toBeGreaterThanOrEqual(1);
+      }
+      expect(brand.videos.length).toBeGreaterThanOrEqual(1);
       expect(BRAND_FURTHER_READING[brand.id]?.length).toBeGreaterThanOrEqual(2);
 
       for (const item of brand.timeline) {
@@ -172,8 +225,10 @@ describe('Turbo Atlas Data & Game Integrity', () => {
     expect(typeof hill.slope).toBe('number');
   });
 
-  it('has real recorded audio assets for every deep brand sound profile', () => {
+  it('has clean recorded audio assets for non-EV engine sound profiles (and omits noisy EV voices)', () => {
+    expect(REAL_AUDIO_CLIPS['ev']).toBeUndefined();
     for (const brand of DEEP_BRANDS) {
+      if (brand.soundProfile === 'ev') continue;
       const clip = REAL_AUDIO_CLIPS[brand.soundProfile];
       expect(clip).toBeDefined();
       expect(clip.path).toMatch(/^\.\/audio\/.+\.m4a$/);

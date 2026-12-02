@@ -173,7 +173,7 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
+    if ((e.target as Element).closest('button, [data-map-pin="true"]')) return;
     dragRef.current = {
       dragging: true,
       moved: false,
@@ -224,6 +224,19 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
 
   const pinInvScale = 1 / Math.pow(zoom, 0.72);
   const showQuickLabels = zoom >= 2.4;
+  const showDeepLabels = zoom >= 1.75;
+  const ANCHOR_DEEP_IDS = new Set([
+    'ferrari',
+    'porsche',
+    'toyota',
+    'byd',
+    'tata',
+    'ford',
+    'tesla',
+    'bmw',
+    'volvo',
+    'mclaren',
+  ]);
 
   // Project brand markers
   const projectedQuick = useMemo(
@@ -346,6 +359,7 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
               return (
                 <g
                   key={brand.id}
+                  data-map-pin="true"
                   transform={`translate(${x}, ${y}) scale(${pinInvScale})`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -368,7 +382,7 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
                   onMouseLeave={() => setHovered(null)}
                   className="cursor-pointer"
                 >
-                  <circle r="8" fill="transparent" />
+                  <circle r="10" fill="transparent" />
                   <circle
                     r="4.2"
                     fill={isRetired ? '#fb7185' : '#38bdf8'}
@@ -396,6 +410,11 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
               const done = completedBrandIds.includes(brand.id);
               const isSpin = spinHighlightId === brand.id;
               const isRetired = brand.status === 'disappeared';
+              const showBadgePill =
+                showDeepLabels ||
+                isSpin ||
+                hovered?.name === brand.name ||
+                ANCHOR_DEEP_IDS.has(brand.id);
               const pinFill = done
                 ? '#34d399'
                 : isRetired
@@ -405,6 +424,7 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
               return (
                 <g
                   key={brand.id}
+                  data-map-pin="true"
                   transform={`translate(${x}, ${y}) scale(${pinInvScale * (isSpin ? 1.35 : 1)})`}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -416,7 +436,7 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
                       name: brand.name,
                       country: brand.country,
                       flag: brand.flagEmoji,
-                      status: 'Full 7-Pit-Stop Mission ⭐',
+                      status: 'Full Interactive Mission ⭐',
                       isDeep: true,
                       x,
                       y,
@@ -425,34 +445,39 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
                   onMouseLeave={() => setHovered(null)}
                   className="cursor-pointer"
                 >
-                  <circle r="13" fill={pinFill} opacity="0.22" />
+                  <circle r="14" fill="transparent" />
+                  <circle r="11" fill={pinFill} opacity="0.22" />
                   <circle
-                    r="6.5"
+                    r="6"
                     fill={pinFill}
                     stroke="#0f172a"
-                    strokeWidth="1.6"
+                    strokeWidth="1.5"
                   />
-                  <rect
-                    x="-28"
-                    y="-22"
-                    width="56"
-                    height="13"
-                    rx="6.5"
-                    fill="#0f172a"
-                    fillOpacity="0.9"
-                    stroke={pinFill}
-                    strokeWidth="1"
-                  />
-                  <text
-                    x="0"
-                    y="-12.8"
-                    textAnchor="middle"
-                    fill="#ffffff"
-                    fontSize="8"
-                    fontWeight="800"
-                  >
-                    {brand.flagEmoji} {brand.name.split(' ')[0]}
-                  </text>
+                  {showBadgePill && (
+                    <>
+                      <rect
+                        x="-28"
+                        y="-21"
+                        width="56"
+                        height="13"
+                        rx="6.5"
+                        fill="#0f172a"
+                        fillOpacity="0.9"
+                        stroke={pinFill}
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="0"
+                        y="-11.8"
+                        textAnchor="middle"
+                        fill="#ffffff"
+                        fontSize="8"
+                        fontWeight="800"
+                      >
+                        {brand.flagEmoji} {brand.name.split(' ')[0]}
+                      </text>
+                    </>
+                  )}
                 </g>
               );
             })}

@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Volume2,
+  RotateCcw,
   Square,
+  Volume2,
 } from 'lucide-react';
 import type { BrandSession } from '../../types/brand';
 import { useProgress } from '../../context/ProgressContext';
@@ -24,61 +25,119 @@ interface BrandSessionViewProps {
   onGoToGarage: () => void;
 }
 
-const PIT_STOPS = [
-  { id: 0, label: '1. Badge', emoji: '🛡️' },
-  { id: 1, label: '2. History', emoji: '⏳' },
-  { id: 2, label: '3. Flagships', emoji: '🏎️' },
-  { id: 3, label: '4. Mechanics Lab', emoji: '🔧' },
-  { id: 4, label: '5. Action Video', emoji: '🎬' },
-  { id: 5, label: '6. Fun & Spotter', emoji: '🤯' },
-  { id: 6, label: '7. Trophy Quiz', emoji: '🏆' },
-];
+type PitStopKind =
+  | 'badge'
+  | 'history'
+  | 'flagships'
+  | 'mechanics'
+  | 'video'
+  | 'spotter'
+  | 'quiz';
 
 export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
   brand,
   onExitToAtlas,
   onGoToGarage,
 }) => {
-  const { progress, markPitStopDone } = useProgress();
+  const { progress, markPitStopDone, resetBrandProgress } = useProgress();
   const [stopIdx, setStopIdx] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetNonce, setResetNonce] = useState(0);
+  const skipNextAutoMarkRef = useRef(false);
+
+  const pitStops = useMemo(() => {
+    const base: Array<{ kind: PitStopKind; name: string; emoji: string }> = [
+      { kind: 'badge', name: 'Badge', emoji: '🛡️' },
+      { kind: 'history', name: 'History', emoji: '⏳' },
+      { kind: 'flagships', name: 'Flagships', emoji: '🏎️' },
+    ];
+    if (brand.mechanicsLabId) {
+      base.push({ kind: 'mechanics', name: 'Mechanics Lab', emoji: '🔧' });
+    }
+    base.push(
+      { kind: 'video', name: 'Action Video', emoji: '🎬' },
+      { kind: 'spotter', name: 'Fun & Spotter', emoji: '🤯' },
+      { kind: 'quiz', name: 'Trophy Quiz', emoji: '🏆' }
+    );
+    return base.map((item, idx) => ({
+      id: idx,
+      kind: item.kind,
+      label: `${idx + 1}. ${item.name}`,
+      emoji: item.emoji,
+    }));
+  }, [brand.mechanicsLabId]);
+
+  const safeStopIdx = Math.min(stopIdx, pitStops.length - 1);
+  const activeStop = pitStops[safeStopIdx];
 
   const completedStops = progress.completedPitStops[brand.id] ?? [];
+  const isCompleted = progress.completedBrands.includes(brand.id);
+  const hasProgress = completedStops.length > 0 || isCompleted;
 
   useEffect(() => {
-    markPitStopDone(brand.id, stopIdx);
+    setStopIdx(0);
+    setConfirmReset(false);
+  }, [brand.id]);
+
+  useEffect(() => {
+    if (!confirmReset) return;
+    const t = window.setTimeout(() => setConfirmReset(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [confirmReset]);
+
+  useEffect(() => {
+    if (skipNextAutoMarkRef.current) {
+      skipNextAutoMarkRef.current = false;
+    } else {
+      markPitStopDone(brand.id, safeStopIdx);
+    }
     stopSpeaking();
     setSpeaking(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [brand.id, stopIdx]);
+  }, [brand.id, safeStopIdx]);
 
   useEffect(() => {
     return () => stopSpeaking();
   }, []);
 
+  const handleResetClick = () => {
+    soundEngine.playClick();
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    skipNextAutoMarkRef.current = true;
+    resetBrandProgress(brand.id);
+    setConfirmReset(false);
+    setStopIdx(0);
+    setResetNonce((n) => n + 1);
+  };
+
   const getReadScript = (): string => {
-    if (stopIdx === 0) {
+    const kind = activeStop.kind;
+    if (kind === 'badge') {
       return `${brand.name}, from ${brand.country}. ${brand.superpowerTagline}. ${brand.heroSummary}`;
     }
-    if (stopIdx === 1) {
+    if (kind === 'history') {
       return `${brand.name} History Time Machine. ${brand.timeline
         .map((t) => `In ${t.year}: ${t.title}. ${t.description}`)
         .join(' ')}`;
     }
-    if (stopIdx === 2) {
+    if (kind === 'flagships') {
       return `${brand.name} Flagship Showroom. ${brand.flagships
         .map((f) => `${f.name} from ${f.year}: ${f.tagline}. ${f.kidScaleFact}`)
         .join(' ')}`;
     }
-    if (stopIdx === 4) {
+    if (kind === 'video') {
       return `Action Theater for ${brand.name}. ${brand.videos
         .map((v) => `${v.title}. ${v.caption}`)
         .join(' ')}`;
     }
-    if (stopIdx === 5) {
+    if (kind === 'spotter') {
       return `${brand.name} Road Spotter Guide. ${brand.spotterGuide.logoStory}`;
     }
-    return `${brand.name} Trophy Challenge! Answer the questions to unlock your cards and badge.`;
+    return `${brand.name} Trophy Challenge! Answer the questions to unlock your cards and stamp.`;
   };
 
   const toggleVoice = () => {
@@ -93,7 +152,7 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Sticky Session Subheader & 7-Pit-Stop Track */}
+      {/* Sticky Session Subheader & Dynamic Pit-Stop Track */}
       <div className="bg-slate-900/95 border border-slate-700/80 rounded-3xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
@@ -115,30 +174,47 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
             </span>
           </div>
 
-          {progress.readAloudEnabled && stopIdx !== 3 && (
-            <button
-              type="button"
-              onClick={toggleVoice}
-              className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-200 inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              {speaking ? (
-                <Square className="w-3.5 h-3.5 fill-current" />
-              ) : (
-                <Volume2 className="w-3.5 h-3.5" />
-              )}
-              <span>{speaking ? 'Stop Voice' : 'Read to Me'}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {hasProgress && (
+              <button
+                type="button"
+                onClick={handleResetClick}
+                className={`px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                  confirmReset
+                    ? 'bg-rose-500 text-white border-rose-300 shadow-lg'
+                    : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/40 text-rose-200'
+                }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{confirmReset ? 'Confirm Reset?' : 'Reset Progress'}</span>
+              </button>
+            )}
+
+            {progress.readAloudEnabled && activeStop.kind !== 'mechanics' && (
+              <button
+                type="button"
+                onClick={toggleVoice}
+                className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-200 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {speaking ? (
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
+                <span>{speaking ? 'Stop Voice' : 'Read to Me'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* 7-Pit-Stop Stepper */}
+        {/* Dynamic Pit-Stop Stepper */}
         <div className="flex gap-1.5 overflow-x-auto pb-1">
-          {PIT_STOPS.map((stop) => {
-            const active = stopIdx === stop.id;
+          {pitStops.map((stop) => {
+            const active = safeStopIdx === stop.id;
             const visited = completedStops.includes(stop.id);
             return (
               <button
-                key={stop.id}
+                key={stop.kind}
                 type="button"
                 onClick={() => {
                   soundEngine.playClick();
@@ -163,19 +239,22 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
 
       {/* Active Pit Stop Body */}
       <div>
-        {stopIdx === 0 && <BadgeOriginStop brand={brand} />}
-        {stopIdx === 1 && <TimelineStop brand={brand} />}
-        {stopIdx === 2 && <FlagshipShowroomStop brand={brand} />}
-        {stopIdx === 3 && (
+        {activeStop.kind === 'badge' && <BadgeOriginStop brand={brand} />}
+        {activeStop.kind === 'history' && (
+          <TimelineStop key={`${brand.id}-${resetNonce}`} brand={brand} />
+        )}
+        {activeStop.kind === 'flagships' && <FlagshipShowroomStop brand={brand} />}
+        {activeStop.kind === 'mechanics' && brand.mechanicsLabId && (
           <MechanicsLabHost
             labId={brand.mechanicsLabId}
             brandTieIn={brand.mechanicsBrandTieIn}
           />
         )}
-        {stopIdx === 4 && <VideoTheaterStop brand={brand} />}
-        {stopIdx === 5 && <FunFactsSpotterStop brand={brand} />}
-        {stopIdx === 6 && (
+        {activeStop.kind === 'video' && <VideoTheaterStop brand={brand} />}
+        {activeStop.kind === 'spotter' && <FunFactsSpotterStop brand={brand} />}
+        {activeStop.kind === 'quiz' && (
           <QuizUnlockStop
+            key={`${brand.id}-${resetNonce}`}
             brand={brand}
             onFinishToAtlas={onExitToAtlas}
             onGoToGarage={onGoToGarage}
@@ -187,7 +266,7 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
       <div className="flex items-center justify-between gap-3 pt-2">
         <button
           type="button"
-          disabled={stopIdx === 0}
+          disabled={safeStopIdx === 0}
           onClick={() => {
             soundEngine.playClick();
             setStopIdx((i) => Math.max(0, i - 1));
@@ -198,16 +277,16 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
           <span>Previous Pit Stop</span>
         </button>
 
-        {stopIdx < PIT_STOPS.length - 1 && (
+        {safeStopIdx < pitStops.length - 1 && (
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
-              setStopIdx((i) => Math.min(PIT_STOPS.length - 1, i + 1));
+              setStopIdx((i) => Math.min(pitStops.length - 1, i + 1));
             }}
             className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-base inline-flex items-center gap-2 cursor-pointer shadow-lg"
           >
-            <span>Next: {PIT_STOPS[stopIdx + 1].label}</span>
+            <span>Next: {pitStops[safeStopIdx + 1].label}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         )}

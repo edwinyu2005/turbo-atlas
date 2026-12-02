@@ -11,6 +11,11 @@ import { tataBrand } from './tata';
 import { scaniaBrand } from './scania';
 import { volvoBrand } from './volvo';
 import { pontiacBrand } from './pontiac';
+import { USA_EXPANDED_BRANDS } from './expanded/usa';
+import { JAPAN_KOREA_EXPANDED_BRANDS } from './expanded/japanKorea';
+import { GERMANY_ITALY_EXPANDED_BRANDS } from './expanded/germanyItaly';
+import { UK_FRANCE_SWEDEN_EXPANDED_BRANDS } from './expanded/ukFranceSweden';
+import { CHINA_INDIA_EXPANDED_BRANDS } from './expanded/chinaIndia';
 
 export const DEEP_BRANDS: BrandSession[] = [
   ferrariBrand,
@@ -25,6 +30,11 @@ export const DEEP_BRANDS: BrandSession[] = [
   scaniaBrand,
   volvoBrand,
   pontiacBrand,
+  ...USA_EXPANDED_BRANDS,
+  ...JAPAN_KOREA_EXPANDED_BRANDS,
+  ...GERMANY_ITALY_EXPANDED_BRANDS,
+  ...UK_FRANCE_SWEDEN_EXPANDED_BRANDS,
+  ...CHINA_INDIA_EXPANDED_BRANDS,
 ];
 
 export const DEEP_BRANDS_BY_ID: Record<string, BrandSession> = Object.fromEntries(

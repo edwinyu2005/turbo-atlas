@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { UserProgress } from '../types/brand';
+import { DEEP_BRANDS_BY_ID } from '../data/brands';
+import { MECHANICS_LABS_META } from '../data/mechanicsLabsMeta';
 import { soundEngine } from '../utils/soundEngine';
 
 const STORAGE_KEY = 'turbo_atlas_progress_v1';
@@ -40,6 +42,45 @@ export function getDriverRank(xp: number): DriverRank {
   return current;
 }
 
+export function computeResetBrandProgress(
+  prev: UserProgress,
+  brandId: string,
+  flagshipIds: string[],
+  keepBadgeIds: string[]
+): UserProgress {
+  const prevStops = prev.completedPitStops[brandId] ?? [];
+  const wasCompleted = prev.completedBrands.includes(brandId);
+  if (prevStops.length === 0 && !wasCompleted) {
+    return prev;
+  }
+
+  const nextPitStops = { ...prev.completedPitStops };
+  delete nextPitStops[brandId];
+
+  const nextCompletedBrands = prev.completedBrands.filter((id) => id !== brandId);
+  const flagshipSet = new Set(flagshipIds);
+  const nextUnlockedCards = prev.unlockedCards.filter((id) => !flagshipSet.has(id));
+
+  const keepSet = new Set(keepBadgeIds);
+  const allLabBadgeIds = new Set(
+    Object.values(MECHANICS_LABS_META).map((lab) => lab.badgeId)
+  );
+  const nextEarnedBadges = prev.earnedBadges.filter(
+    (badgeId) => !allLabBadgeIds.has(badgeId) || keepSet.has(badgeId)
+  );
+
+  const deductedXp = prevStops.length * 20 + (wasCompleted ? 120 : 0);
+
+  return {
+    ...prev,
+    completedPitStops: nextPitStops,
+    completedBrands: nextCompletedBrands,
+    unlockedCards: nextUnlockedCards,
+    earnedBadges: nextEarnedBadges,
+    xp: Math.max(0, prev.xp - deductedXp),
+  };
+}
+
 interface ProgressContextValue {
   progress: UserProgress;
   rank: DriverRank;
@@ -47,8 +88,9 @@ interface ProgressContextValue {
   completeBrandSession: (
     brandId: string,
     cardIds: string[],
-    badgeId: string
+    badgeId?: string
   ) => void;
+  resetBrandProgress: (brandId: string) => void;
   toggleWishlist: (brandId: string) => void;
   recordShowdownWin: () => void;
   addBonusXp: (amount: number) => void;
@@ -104,7 +146,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
   const completeBrandSession = (
     brandId: string,
     cardIds: string[],
-    badgeId: string
+    badgeId?: string
   ) => {
     setProgress((prev) => {
       const alreadyDone = prev.completedBrands.includes(brandId);
@@ -112,7 +154,9 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
         ? prev.completedBrands
         : [...prev.completedBrands, brandId];
       const nextCards = Array.from(new Set([...prev.unlockedCards, ...cardIds]));
-      const nextBadges = Array.from(new Set([...prev.earnedBadges, badgeId]));
+      const nextBadges = badgeId
+        ? Array.from(new Set([...prev.earnedBadges, badgeId]))
+        : prev.earnedBadges;
       return {
         ...prev,
         completedBrands: nextBrands,
@@ -120,6 +164,22 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
         earnedBadges: nextBadges,
         xp: prev.xp + (alreadyDone ? 25 : 120),
       };
+    });
+  };
+
+  const resetBrandProgress = (brandId: string) => {
+    setProgress((prev) => {
+      const brand = DEEP_BRANDS_BY_ID[brandId];
+      const flagshipIds = brand ? brand.flagships.map((f) => f.id) : [];
+      const remainingCompleted = prev.completedBrands.filter(
+        (id) => id !== brandId
+      );
+      const keepBadgeIds = remainingCompleted
+        .map((id) => DEEP_BRANDS_BY_ID[id]?.mechanicsLabId)
+        .filter((labId): labId is NonNullable<typeof labId> => Boolean(labId))
+        .map((labId) => MECHANICS_LABS_META[labId]?.badgeId)
+        .filter((b): b is string => Boolean(b));
+      return computeResetBrandProgress(prev, brandId, flagshipIds, keepBadgeIds);
     });
   };
 
@@ -179,6 +239,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
         rank,
         markPitStopDone,
         completeBrandSession,
+        resetBrandProgress,
         toggleWishlist,
         recordShowdownWin,
         addBonusXp,

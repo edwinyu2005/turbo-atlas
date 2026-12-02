@@ -203,20 +203,102 @@ async function resolveWikiUrlsForQuickPeek() {
   return { count: Object.keys(result).length, total: matches.length, result };
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function checkUrl(url, useBrowserUa = false) {
-  try {
-    const headers = { 'User-Agent': useBrowserUa ? BROWSER_UA : UA };
-    const headRes = await fetch(url, { method: 'HEAD', headers, redirect: 'follow' });
-    if (headRes.ok) return { ok: true, status: headRes.status };
-    const getRes = await fetch(url, {
-      method: 'GET',
-      headers,
-      redirect: 'follow',
-    });
-    return { ok: getRes.ok, status: getRes.status };
-  } catch (err) {
-    return { ok: false, status: err.message };
+  const headers = { 'User-Agent': useBrowserUa ? BROWSER_UA : UA };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const headRes = await fetch(url, { method: 'HEAD', headers, redirect: 'follow' });
+      if (headRes.ok) return { ok: true, status: headRes.status };
+      if (headRes.status === 429 || headRes.status >= 500) {
+        await sleep(500 * (attempt + 1));
+        continue;
+      }
+      const getRes = await fetch(url, {
+        method: 'GET',
+        headers,
+        redirect: 'follow',
+      });
+      if (getRes.ok) return { ok: true, status: getRes.status };
+      if (getRes.status === 429 || getRes.status >= 500) {
+        await sleep(500 * (attempt + 1));
+        continue;
+      }
+      return { ok: false, status: getRes.status };
+    } catch (err) {
+      if (attempt < 2) {
+        await sleep(400 * (attempt + 1));
+        continue;
+      }
+      return { ok: false, status: err.message };
+    }
   }
+  return { ok: false, status: 'retries exhausted' };
+}
+
+async function runPool(items, concurrency, worker) {
+  const out = new Array(items.length);
+  let idx = 0;
+  async function next() {
+    while (true) {
+      const i = idx++;
+      if (i >= items.length) return;
+      out[i] = await worker(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, next));
+  return out;
+}
+
+async function checkWikiUrlsBatch(urls) {
+  const broken = [];
+  const titleByUrl = new Map();
+  for (const u of urls) {
+    try {
+      const parsed = new URL(u);
+      const rawTitle = decodeURIComponent(parsed.pathname.replace(/^\/wiki\//, '')).replace(/_/g, ' ');
+      titleByUrl.set(u, rawTitle);
+    } catch {
+      broken.push({ url: u, status: 'invalid-url' });
+    }
+  }
+
+  const uniqueEntries = [...titleByUrl.entries()];
+  for (let i = 0; i < uniqueEntries.length; i += 40) {
+    const slice = uniqueEntries.slice(i, i + 40);
+    const titles = slice.map(([, t]) => t);
+    const api = new URL('https://en.wikipedia.org/w/api.php');
+    api.searchParams.set('action', 'query');
+    api.searchParams.set('titles', titles.join('|'));
+    api.searchParams.set('redirects', '1');
+    api.searchParams.set('format', 'json');
+    const res = await fetch(api, { headers: { 'User-Agent': UA } });
+    if (!res.ok) {
+      for (const [u] of slice) broken.push({ url: u, status: res.status });
+      continue;
+    }
+    const data = await res.json();
+    const normMap = new Map();
+    for (const n of data?.query?.normalized || []) normMap.set(n.from, n.to);
+    const redirMap = new Map();
+    for (const r of data?.query?.redirects || []) redirMap.set(r.from, r.to);
+    const existing = new Set();
+    for (const p of Object.values(data?.query?.pages || {})) {
+      if (p.missing === undefined) existing.add(p.title);
+    }
+    for (const [origUrl, origTitle] of slice) {
+      let t = origTitle;
+      if (normMap.has(t)) t = normMap.get(t);
+      if (redirMap.has(t)) t = redirMap.get(t);
+      if (normMap.has(t)) t = normMap.get(t);
+      if (!existing.has(t)) {
+        broken.push({ url: origUrl, status: '404-missing' });
+      }
+    }
+    await sleep(120);
+  }
+  return broken;
 }
 
 async function main() {
@@ -230,25 +312,25 @@ async function main() {
 
   // 2. Wikimedia Images in verifiedMedia.ts
   const mediaSrc = fs.readFileSync(path.join(ROOT, 'src', 'data', 'verifiedMedia.ts'), 'utf8');
-  const imgUrls = [...mediaSrc.matchAll(/"imageUrl":\s*"([^"]+)"/g)].map((m) => m[1]);
-  console.log(`\nChecking ${imgUrls.length} Wikimedia vehicle image URLs...`);
+  const imgUrls = [...new Set([...mediaSrc.matchAll(/"imageUrl":\s*"([^"]+)"/g)].map((m) => m[1]))];
+  console.log(`\nChecking ${imgUrls.length} unique Wikimedia vehicle image URLs...`);
   let imgOk = 0;
-  for (const u of imgUrls) {
+  await runPool(imgUrls, 5, async (u) => {
     const r = await checkUrl(u);
     if (r.ok) imgOk++;
     else {
       failures++;
       console.error(`BROKEN IMAGE (${r.status}): ${u}`);
     }
-  }
+  });
   console.log(`Images: ${imgOk}/${imgUrls.length} OK`);
 
   // 3. Verified YouTube Videos in verifiedVideos.ts
   const vidSrc = fs.readFileSync(path.join(ROOT, 'src', 'data', 'verifiedVideos.ts'), 'utf8');
-  const vidIds = [...vidSrc.matchAll(/"youtubeId":\s*"([^"]+)"/g)].map((m) => m[1]);
-  console.log(`\nChecking ${vidIds.length} YouTube videos (oEmbed + embeddable)...`);
+  const vidIds = [...new Set([...vidSrc.matchAll(/"youtubeId":\s*"([^"]+)"/g)].map((m) => m[1]))];
+  console.log(`\nChecking ${vidIds.length} unique YouTube videos (oEmbed + thumb)...`);
   let vidOk = 0;
-  for (const id of vidIds) {
+  await runPool(vidIds, 6, async (id) => {
     const oe = await checkUrl(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`, true);
     const th = await checkUrl(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`, true);
     if (oe.ok && th.ok) vidOk++;
@@ -256,7 +338,7 @@ async function main() {
       failures++;
       console.error(`BROKEN VIDEO ${id}: oembed=${oe.status} thumb=${th.status}`);
     }
-  }
+  });
   console.log(`Videos: ${vidOk}/${vidIds.length} OK`);
 
   // 4. Further Reading URLs in furtherReading.ts & timelineEnrichments.ts
@@ -269,45 +351,55 @@ async function main() {
       ...[...tlEnrichSrc.matchAll(/url:\s*'([^']+)'/g)].map((m) => m[1]),
     ]),
   ];
-  console.log(`\nChecking ${refUrls.length} Further Reading reference URLs...`);
+  console.log(`\nChecking ${refUrls.length} unique Further Reading reference URLs...`);
+  const refWikiUrls = refUrls.filter((u) => u.includes('en.wikipedia.org/wiki/'));
+  const refExtUrls = refUrls.filter((u) => !u.includes('en.wikipedia.org/wiki/'));
   let refOk = 0;
-  for (const u of refUrls) {
-    const useWikiUa = u.includes('wikipedia.org');
-    const r = await checkUrl(u, !useWikiUa);
+  const brokenWikiRefs = await checkWikiUrlsBatch(refWikiUrls);
+  refOk += refWikiUrls.length - brokenWikiRefs.length;
+  for (const b of brokenWikiRefs) {
+    failures++;
+    console.error(`BROKEN REF (${b.status}): ${b.url}`);
+  }
+  await runPool(refExtUrls, 2, async (u) => {
+    const r = await checkUrl(u, true);
     if (r.ok) refOk++;
     else {
       failures++;
       console.error(`BROKEN REF (${r.status}): ${u}`);
     }
-  }
+  });
   console.log(`References: ${refOk}/${refUrls.length} OK`);
 
   // 5. Verified Timeline Media (images + Wikipedia links) in timelineMedia.ts
   const tlMediaPath = path.join(ROOT, 'src', 'data', 'timelineMedia.ts');
   if (fs.existsSync(tlMediaPath)) {
     const tlMediaSrc = fs.readFileSync(tlMediaPath, 'utf8');
-    const tlImgUrls = [...tlMediaSrc.matchAll(/"imageUrl":\s*"([^"]*)"/g)]
-      .map((m) => m[1])
-      .filter(Boolean);
-    const tlWikiUrls = [...tlMediaSrc.matchAll(/"wikiUrl":\s*"([^"]+)"/g)].map((m) => m[1]);
-    console.log(`\nChecking ${tlImgUrls.length} Timeline archive images and ${tlWikiUrls.length} Wikipedia links...`);
+    const tlImgUrls = [
+      ...new Set(
+        [...tlMediaSrc.matchAll(/"imageUrl":\s*"([^"]*)"/g)]
+          .map((m) => m[1])
+          .filter(Boolean)
+      ),
+    ];
+    const tlWikiUrls = [
+      ...new Set([...tlMediaSrc.matchAll(/"wikiUrl":\s*"([^"]+)"/g)].map((m) => m[1])),
+    ];
+    console.log(`\nChecking ${tlImgUrls.length} unique Timeline archive images and ${tlWikiUrls.length} unique Wikipedia links...`);
     let tlOk = 0;
-    for (const u of tlImgUrls) {
+    await runPool(tlImgUrls, 4, async (u) => {
       const r = await checkUrl(u);
       if (r.ok) tlOk++;
       else {
         failures++;
         console.error(`BROKEN TIMELINE IMAGE (${r.status}): ${u}`);
       }
-    }
-    let tlWikiOk = 0;
-    for (const u of tlWikiUrls) {
-      const r = await checkUrl(u, false);
-      if (r.ok) tlWikiOk++;
-      else {
-        failures++;
-        console.error(`BROKEN TIMELINE WIKI (${r.status}): ${u}`);
-      }
+    });
+    const brokenTlWiki = await checkWikiUrlsBatch(tlWikiUrls);
+    const tlWikiOk = tlWikiUrls.length - brokenTlWiki.length;
+    for (const b of brokenTlWiki) {
+      failures++;
+      console.error(`BROKEN TIMELINE WIKI (${b.status}): ${b.url}`);
     }
     console.log(`Timeline Images: ${tlOk}/${tlImgUrls.length} OK | Wiki URLs: ${tlWikiOk}/${tlWikiUrls.length} OK`);
   }

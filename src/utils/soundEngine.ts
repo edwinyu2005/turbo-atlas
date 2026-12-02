@@ -163,9 +163,17 @@ class SoundEngine {
   public playEngineRev(profile: SoundProfile) {
     if (!this.enabled || typeof window === 'undefined') return;
     const ctx = this.getContext();
-    const clip = REAL_AUDIO_CLIPS[profile];
 
     this.stopCurrentEngine();
+
+    // Pure EV brands run whisper-quiet (no artificial noise or crowd recordings)
+    if (profile === 'ev') {
+      this.playClick();
+      return;
+    }
+
+    const resolvedKey = profile === 'v8' ? 'muscle' : profile;
+    const clip = REAL_AUDIO_CLIPS[resolvedKey];
 
     if (clip && ctx) {
       // Fast path if decoded buffer is cached, else fetch+decode (with HTMLAudio backup)
@@ -325,8 +333,8 @@ class SoundEngine {
     }
 
     const clipKey: SoundProfile =
-      mode === 'diesel' ? 'diesel' : mode === 'ev' ? 'ev' : 'v12';
-    const clip = REAL_AUDIO_CLIPS[clipKey];
+      mode === 'diesel' ? 'diesel' : mode === 'ev' ? 'hybrid' : 'v12';
+    const clip = mode === 'ev' ? undefined : REAL_AUDIO_CLIPS[clipKey];
 
     let stopped = false;
     let currentRpm = 1800;
