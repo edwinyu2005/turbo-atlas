@@ -38,22 +38,22 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {/* Driver Rank Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 border border-amber-400/40 rounded-3xl p-5 sm:p-6">
+      <div className="bg-[#302e2b] border border-[#3f3d39] rounded-2xl p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-4xl">
+            <div className="w-16 h-16 rounded-2xl bg-[#211f1c] border-2 border-[#e6a82e] flex items-center justify-center text-4xl">
               {rank.emoji}
             </div>
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#e6a82e]">
                 Current Driver Rank
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
                 {rank.title}
               </h2>
-              <div className="text-xs text-slate-300 mt-0.5">
+              <div className="text-xs text-[#c3c0b9] mt-0.5">
                 {progress.xp} XP • {progress.completedBrands.length}/{DEEP_BRANDS.length} Brands Mastered •{' '}
                 {progress.showdownWins} Showdown Wins
               </div>
@@ -61,13 +61,13 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
           </div>
 
           <div className="w-full md:w-72 space-y-1.5">
-            <div className="flex justify-between text-xs font-bold text-slate-300">
+            <div className="flex justify-between text-xs font-bold text-[#c3c0b9]">
               <span>{nextRank ? `Next: ${nextRank.title}` : 'Max Rank Reached!'}</span>
-              <span className="font-mono-tech text-amber-300">{xpProgressPct}%</span>
+              <span className="font-mono-tech text-[#81b64c]">{xpProgressPct}%</span>
             </div>
-            <div className="h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div className="h-3 bg-[#211f1c] rounded-full overflow-hidden border border-[#3f3d39]">
               <div
-                className="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
+                className="h-full bg-[#81b64c] transition-all duration-500"
                 style={{ width: `${xpProgressPct}%` }}
               />
             </div>
@@ -90,10 +90,10 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
                 soundEngine.playClick();
                 setSubTab(id);
               }}
-              className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
                 subTab === id
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
-                  : 'bg-slate-950/75 text-slate-300 border-slate-700 hover:border-slate-500'
+                  ? 'bg-[#81b64c] text-white border-[#95cc5c] shadow'
+                  : 'bg-[#211f1c] text-[#c3c0b9] border-[#3f3d39] hover:text-white'
               }`}
             >
               {label}
@@ -106,18 +106,18 @@ export const GaragePassportView: React.FC<GaragePassportViewProps> = ({
       {subTab === 'cards' && (
         <div className="space-y-4">
           {unlockedList.length === 0 ? (
-            <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 text-center space-y-3">
+            <div className="bg-[#302e2b] border border-[#3f3d39] rounded-2xl p-8 text-center space-y-3">
               <div className="text-5xl">🔒</div>
               <h3 className="font-display text-2xl font-bold text-white">
                 Your Garage Is Waiting!
               </h3>
-              <p className="text-sm text-slate-300 max-w-md mx-auto">
-                Complete any brand’s Interactive Mission to unlock all 4 of its glossy collectible Flagship Cards!
+              <p className="text-sm text-[#c3c0b9] max-w-md mx-auto">
+                Complete any brand’s Interactive Mission to unlock all 4 of its collectible Flagship Cards!
               </p>
               <button
                 type="button"
                 onClick={() => onStartBrand('ferrari')}
-                className="px-5 py-3 rounded-2xl bg-amber-400 text-slate-950 font-display font-bold text-sm cursor-pointer"
+                className="chess-btn-green px-5 py-3 rounded-xl font-display font-bold text-sm cursor-pointer"
               >
                 Start With Ferrari Mission!
               </button>

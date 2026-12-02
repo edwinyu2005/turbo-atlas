@@ -153,7 +153,7 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Sticky Session Subheader & Dynamic Pit-Stop Track */}
-      <div className="bg-slate-900/95 border border-slate-700/80 rounded-3xl p-4 space-y-3">
+      <div className="bg-[#302e2b] border border-[#3f3d39] rounded-2xl p-4 space-y-3 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
@@ -161,10 +161,10 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
               soundEngine.playClick();
               onExitToAtlas();
             }}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+            className="chess-btn-neutral px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to World Atlas</span>
+            <span>Back</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -181,8 +181,8 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
                 onClick={handleResetClick}
                 className={`px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer transition ${
                   confirmReset
-                    ? 'bg-rose-500 text-white border-rose-300 shadow-lg'
-                    : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/40 text-rose-200'
+                    ? 'bg-[#d64545] text-white border-[#d64545] shadow-lg'
+                    : 'bg-[#262421] hover:bg-[#d64545]/20 border-[#3f3d39] text-[#f5b7b7]'
                 }`}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -194,12 +194,12 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
               <button
                 type="button"
                 onClick={toggleVoice}
-                className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-200 inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#262421] hover:bg-[#3c3a36] border border-[#3f3d39] text-xs font-bold text-[#c3c0b9] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {speaking ? (
-                  <Square className="w-3.5 h-3.5 fill-current" />
+                  <Square className="w-3.5 h-3.5 fill-current text-[#81b64c]" />
                 ) : (
-                  <Volume2 className="w-3.5 h-3.5" />
+                  <Volume2 className="w-3.5 h-3.5 text-[#81b64c]" />
                 )}
                 <span>{speaking ? 'Stop Voice' : 'Read to Me'}</span>
               </button>
@@ -222,15 +222,15 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
                 }}
                 className={`shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5 ${
                   active
-                    ? 'bg-amber-400 text-slate-950 border-amber-200 shadow-md'
+                    ? 'bg-[#81b64c] text-white border-[#95cc5c] shadow-md'
                     : visited
-                      ? 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40 hover:border-emerald-400'
-                      : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:border-slate-600'
+                      ? 'bg-[#262421] text-[#95cc5c] border-[#81b64c]/40 hover:border-[#81b64c]'
+                      : 'bg-[#211f1c] text-[#98948c] border-[#3f3d39] hover:text-white'
                 }`}
               >
                 <span>{stop.emoji}</span>
                 <span>{stop.label}</span>
-                {visited && !active && <Check className="w-3 h-3 text-emerald-400" />}
+                {visited && !active && <Check className="w-3 h-3 text-[#81b64c]" />}
               </button>
             );
           })}
@@ -271,7 +271,7 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
             soundEngine.playClick();
             setStopIdx((i) => Math.max(0, i - 1));
           }}
-          className="px-5 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm font-bold text-slate-200 disabled:opacity-35 inline-flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed hover:border-slate-500"
+          className="chess-btn-neutral px-5 py-3.5 rounded-xl text-sm font-bold disabled:opacity-35 inline-flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Previous Pit Stop</span>
@@ -284,7 +284,7 @@ export const BrandSessionView: React.FC<BrandSessionViewProps> = ({
               soundEngine.playClick();
               setStopIdx((i) => Math.min(pitStops.length - 1, i + 1));
             }}
-            className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-base inline-flex items-center gap-2 cursor-pointer shadow-lg"
+            className="chess-btn-green px-6 py-3.5 rounded-xl font-display font-bold text-base inline-flex items-center gap-2 cursor-pointer shadow-lg"
           >
             <span>Next: {pitStops[safeStopIdx + 1].label}</span>
             <ArrowRight className="w-4 h-4" />

@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { ProgressProvider } from './context/ProgressContext';
 import { DEEP_BRANDS_BY_ID } from './data/brands';
-import { TopNav, type AppTab } from './components/layout/TopNav';
+import { SidebarNav, type AppTab } from './components/layout/SidebarNav';
+import { HomeHubView } from './components/home/HomeHubView';
 import { WorldAtlasView } from './components/atlas/WorldAtlasView';
 import { BrandSessionView } from './components/session/BrandSessionView';
 import { WorkshopHubView } from './components/mechanics/WorkshopHubView';
 import { GaragePassportView } from './components/garage/GaragePassportView';
-import { StatShowdownView } from './components/game/StatShowdownView';
-import { ArcadeHubView } from './components/arcade/ArcadeHubView';
+import { PlayHubView } from './components/play/PlayHubView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const TurboAtlasShell: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<AppTab>('atlas');
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [activeBrandId, setActiveBrandId] = useState<string | null>(null);
 
   const activeBrand = activeBrandId ? DEEP_BRANDS_BY_ID[activeBrandId] : null;
@@ -22,38 +22,45 @@ const TurboAtlasShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <TopNav
+    <div className="min-h-screen bg-[#262421] text-[#f5f3ef] flex flex-col md:flex-row">
+      <SidebarNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         inSession={Boolean(activeBrand)}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+      <main className="flex-1 min-w-0 w-full px-4 sm:px-7 py-5 sm:py-7 pb-24 md:pb-8">
         <ErrorBoundary
           key={`${activeTab}-${activeBrandId ?? 'home'}`}
           onReset={() => {
             setActiveBrandId(null);
-            setActiveTab('atlas');
+            setActiveTab('home');
           }}
         >
           {activeBrand ? (
-            <BrandSessionView
-              brand={activeBrand}
-              onExitToAtlas={() => setActiveBrandId(null)}
-              onGoToGarage={() => {
-                setActiveBrandId(null);
-                setActiveTab('garage');
-              }}
-            />
+            <div className="max-w-6xl mx-auto">
+              <BrandSessionView
+                brand={activeBrand}
+                onExitToAtlas={() => setActiveBrandId(null)}
+                onGoToGarage={() => {
+                  setActiveBrandId(null);
+                  setActiveTab('garage');
+                }}
+              />
+            </div>
           ) : (
             <>
-              {activeTab === 'atlas' && (
+              {activeTab === 'home' && (
+                <HomeHubView
+                  onStartBrand={(id) => setActiveBrandId(id)}
+                  onNavigateTab={handleSelectTab}
+                />
+              )}
+              {activeTab === 'explore' && (
                 <WorldAtlasView onStartSession={(id) => setActiveBrandId(id)} />
               )}
-              {activeTab === 'workshop' && <WorkshopHubView />}
-              {activeTab === 'arcade' && <ArcadeHubView />}
-              {activeTab === 'showdown' && <StatShowdownView />}
+              {activeTab === 'play' && <PlayHubView />}
+              {activeTab === 'learn' && <WorkshopHubView />}
               {activeTab === 'garage' && (
                 <GaragePassportView
                   onStartBrand={(id) => setActiveBrandId(id)}

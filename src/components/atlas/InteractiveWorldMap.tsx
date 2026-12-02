@@ -269,12 +269,12 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
   const mapTransform = `translate(${MAP_W / 2 + pan.x}, ${MAP_H / 2 + pan.y}) scale(${zoom}) translate(${-MAP_W / 2}, ${-MAP_H / 2})`;
 
   return (
-    <div className="mt-5 bg-slate-950/90 border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
+    <div className="mt-2 bg-[#211f1c] border border-[#3f3d39] rounded-2xl p-3 space-y-2.5">
       {/* Map Toolbar: Region Quick-Zoom + Legend */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-extrabold text-slate-300 mr-1 inline-flex items-center gap-1">
-            <LocateFixed className="w-3.5 h-3.5 text-amber-400" />
+          <span className="text-xs font-extrabold text-[#c3c0b9] mr-1 inline-flex items-center gap-1">
+            <LocateFixed className="w-3.5 h-3.5 text-[#81b64c]" />
             Zoom Region:
           </span>
           {REGION_PRESETS.map((preset) => (
@@ -282,10 +282,10 @@ export const InteractiveWorldMap: React.FC<InteractiveWorldMapProps> = ({
               key={preset.id}
               type="button"
               onClick={() => focusPreset(preset)}
-              className={`px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
                 activePreset === preset.id
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
-                  : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500'
+                  ? 'bg-[#81b64c] text-white border-[#95cc5c] shadow'
+                  : 'bg-[#302e2b] text-[#c3c0b9] border-[#3f3d39] hover:text-white'
               }`}
             >
               {preset.emoji} {preset.label}

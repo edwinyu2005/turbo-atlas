@@ -20,6 +20,45 @@
   }
 }
 
+/* Chess.com tactile 3D surface & button helpers */
+.chess-card {
+  background-color: #302e2b;
+  border: 1px solid #3f3d39;
+  border-radius: 1rem;
+}
+
+.chess-btn-green {
+  background-color: #81b64c;
+  color: #ffffff;
+  border-bottom: 4px solid #5a8431;
+  transition: background-color 150ms ease, transform 80ms ease, border-bottom-width 80ms ease;
+}
+
+.chess-btn-green:hover {
+  background-color: #95cc5c;
+}
+
+.chess-btn-green:active {
+  border-bottom-width: 1px;
+  transform: translateY(3px);
+}
+
+.chess-btn-neutral {
+  background-color: #3c3a36;
+  color: #f5f3ef;
+  border-bottom: 4px solid #211f1c;
+  transition: background-color 150ms ease, transform 80ms ease, border-bottom-width 80ms ease;
+}
+
+.chess-btn-neutral:hover {
+  background-color: #4a4742;
+}
+
+.chess-btn-neutral:active {
+  border-bottom-width: 1px;
+  transform: translateY(3px);
+}
+
 /* 3D Card Flip utilities */
 .perspective-1000 {
   perspective: 1000px;
@@ -100,8 +139,8 @@ input[type='range'].turbo-slider::-webkit-slider-thumb {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #fbbf24;
-  border: 3px solid #0f172a;
+  background: #81b64c;
+  border: 3px solid #211f1c;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   cursor: pointer;
 }
@@ -110,8 +149,8 @@ input[type='range'].turbo-slider::-moz-range-thumb {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #fbbf24;
-  border: 3px solid #0f172a;
+  background: #81b64c;
+  border: 3px solid #211f1c;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   cursor: pointer;
 }
