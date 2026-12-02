@@ -259,9 +259,16 @@ async function main() {
   }
   console.log(`Videos: ${vidOk}/${vidIds.length} OK`);
 
-  // 4. Further Reading URLs in furtherReading.ts
+  // 4. Further Reading URLs in furtherReading.ts & timelineEnrichments.ts
   const refSrc = fs.readFileSync(path.join(ROOT, 'src', 'data', 'furtherReading.ts'), 'utf8');
-  const refUrls = [...new Set([...refSrc.matchAll(/url:\s*'([^']+)'/g)].map((m) => m[1]))];
+  const tlEnrichPath = path.join(ROOT, 'src', 'data', 'timelineEnrichments.ts');
+  const tlEnrichSrc = fs.existsSync(tlEnrichPath) ? fs.readFileSync(tlEnrichPath, 'utf8') : '';
+  const refUrls = [
+    ...new Set([
+      ...[...refSrc.matchAll(/url:\s*'([^']+)'/g)].map((m) => m[1]),
+      ...[...tlEnrichSrc.matchAll(/url:\s*'([^']+)'/g)].map((m) => m[1]),
+    ]),
+  ];
   console.log(`\nChecking ${refUrls.length} Further Reading reference URLs...`);
   let refOk = 0;
   for (const u of refUrls) {
@@ -274,6 +281,36 @@ async function main() {
     }
   }
   console.log(`References: ${refOk}/${refUrls.length} OK`);
+
+  // 5. Verified Timeline Media (images + Wikipedia links) in timelineMedia.ts
+  const tlMediaPath = path.join(ROOT, 'src', 'data', 'timelineMedia.ts');
+  if (fs.existsSync(tlMediaPath)) {
+    const tlMediaSrc = fs.readFileSync(tlMediaPath, 'utf8');
+    const tlImgUrls = [...tlMediaSrc.matchAll(/"imageUrl":\s*"([^"]*)"/g)]
+      .map((m) => m[1])
+      .filter(Boolean);
+    const tlWikiUrls = [...tlMediaSrc.matchAll(/"wikiUrl":\s*"([^"]+)"/g)].map((m) => m[1]);
+    console.log(`\nChecking ${tlImgUrls.length} Timeline archive images and ${tlWikiUrls.length} Wikipedia links...`);
+    let tlOk = 0;
+    for (const u of tlImgUrls) {
+      const r = await checkUrl(u);
+      if (r.ok) tlOk++;
+      else {
+        failures++;
+        console.error(`BROKEN TIMELINE IMAGE (${r.status}): ${u}`);
+      }
+    }
+    let tlWikiOk = 0;
+    for (const u of tlWikiUrls) {
+      const r = await checkUrl(u, false);
+      if (r.ok) tlWikiOk++;
+      else {
+        failures++;
+        console.error(`BROKEN TIMELINE WIKI (${r.status}): ${u}`);
+      }
+    }
+    console.log(`Timeline Images: ${tlOk}/${tlImgUrls.length} OK | Wiki URLs: ${tlWikiOk}/${tlWikiUrls.length} OK`);
+  }
 
   console.log(`\n=== SUMMARY: ${failures} broken link(s) ===`);
   if (failures > 0) process.exitCode = 1;

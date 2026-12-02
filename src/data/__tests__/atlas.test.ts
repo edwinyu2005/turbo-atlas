@@ -7,6 +7,8 @@ import { VERIFIED_MEDIA } from '../verifiedMedia';
 import { VERIFIED_VIDEOS } from '../verifiedVideos';
 import { BRAND_GEO_COORDS } from '../brandGeoCoords';
 import { BRAND_FURTHER_READING, LAB_FURTHER_READING } from '../furtherReading';
+import { TIMELINE_ENRICHMENTS } from '../timelineEnrichments';
+import { VERIFIED_TIMELINE_MEDIA } from '../timelineMedia';
 import { QUICK_PEEK_WIKI_LINKS } from '../quickPeekWikiLinks';
 import { FLAGSHIP_EXTRA_SPECS } from '../flagshipExtraSpecs';
 import { QUICK_PEEK_HERO_SPECS } from '../quickPeekHeroSpecs';
@@ -112,6 +114,17 @@ describe('Turbo Atlas Data & Game Integrity', () => {
 
       expect(VERIFIED_VIDEOS[brand.id]?.length).toBeGreaterThanOrEqual(1);
       expect(BRAND_FURTHER_READING[brand.id]?.length).toBeGreaterThanOrEqual(2);
+
+      for (const item of brand.timeline) {
+        const key = `${brand.id}:${item.year}`;
+        const media = VERIFIED_TIMELINE_MEDIA[key];
+        const enrich = TIMELINE_ENRICHMENTS[key];
+        expect(media).toBeDefined();
+        expect(media.imageUrl).toMatch(/^https:\/\//);
+        expect(media.wikiUrl).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+        const highlights = item.highlights ?? enrich?.highlights ?? [];
+        expect(highlights.length).toBeGreaterThanOrEqual(2);
+      }
     }
 
     for (const labId of Object.keys(MECHANICS_LABS_META)) {

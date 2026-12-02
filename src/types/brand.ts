@@ -83,6 +83,11 @@ export interface TimelineEvent {
   title: string;
   description: string;
   emoji: string;
+  eraTag?: string;
+  wikiPageTitle?: string;
+  imageCaption?: string;
+  highlights?: string[];
+  references?: ReferenceLink[];
 }
 
 export interface QuickStatDial {
