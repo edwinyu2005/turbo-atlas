@@ -106,6 +106,7 @@ describe('Turbo Atlas Data & Game Integrity', () => {
 
       for (const car of brand.flagships) {
         expect(VERIFIED_MEDIA[car.id]?.imageUrl).toMatch(/^https:\/\//);
+        expect(VERIFIED_MEDIA[car.id]?.imageUrl).not.toMatch(/\.svg/i);
       }
     }
   });
@@ -174,6 +175,7 @@ describe('Turbo Atlas Data & Game Integrity', () => {
         const enrich = TIMELINE_ENRICHMENTS[key];
         expect(media).toBeDefined();
         expect(media.imageUrl).toMatch(/^https:\/\//);
+        expect(media.imageUrl).not.toMatch(/\.svg/i);
         expect(media.wikiUrl).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
         const highlights = item.highlights ?? enrich?.highlights ?? [];
         expect(highlights.length).toBeGreaterThanOrEqual(2);

@@ -187,8 +187,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Jeep"
   },
   "byd:1995": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/BYD_Company%2C_Ltd._-_Logo.svg/960px-BYD_Company%2C_Ltd._-_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (BYD Company)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/BYD_e5_Electric_Vehicle_Battery_Model.jpg/960px-BYD_e5_Electric_Vehicle_Battery_Model.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (BYD e5 Electric Vehicle Battery Model.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/BYD_Company",
     "pageTitle": "BYD Company"
   },
@@ -259,8 +259,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Tata Sierra"
   },
   "tata:2008": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/09/JLR_logo_2023.svg/960px-JLR_logo_2023.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Jaguar Land Rover)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Jaguar_XF_Libra_%287.5x17%22%29_alloy_wheel.jpg/960px-Jaguar_XF_Libra_%287.5x17%22%29_alloy_wheel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Jaguar XF Libra (7.5x17\") alloy wheel.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Jaguar_Land_Rover",
     "pageTitle": "Jaguar Land Rover"
   },
@@ -337,8 +337,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Volvo EX90"
   },
   "pontiac:1926": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Pontiac_logo_and_wordmark_1981.svg/960px-Pontiac_logo_and_wordmark_1981.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Pontiac (automobile))",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Front_view_of_the_1926_Pontiac_6640_coupe_at_the_AACA_Museum_in_Hershey%2C_PA.jpg/960px-Front_view_of_the_1926_Pontiac_6640_coupe_at_the_AACA_Museum_in_Hershey%2C_PA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Front view of the 1926 Pontiac 6640 coupe at the AACA Museum in Hershey, PA.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Pontiac_(automobile)",
     "pageTitle": "Pontiac (automobile)"
   },
@@ -373,14 +373,14 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Geely"
   },
   "geely:2010": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Volvo-Iron-Mark-Black.svg/960px-Volvo-Iron-Mark-Black.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Volvo Cars)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Volvo_XC90_II_IMG_5738.jpg/960px-Volvo_XC90_II_IMG_5738.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Volvo XC90 II IMG 5738.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Volvo_Cars",
     "pageTitle": "Volvo Cars"
   },
   "geely:2017": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2f/Lotus_Cars_logo.svg/960px-Lotus_Cars_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Lotus Cars)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/2021_Lotus_Emira.jpg/960px-2021_Lotus_Emira.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (2021 Lotus Emira.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Lotus_Cars",
     "pageTitle": "Lotus Cars"
   },
@@ -415,8 +415,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Nio ET9"
   },
   "xiaomi:2021": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Xiaomi_Auto_Logo.svg/960px-Xiaomi_Auto_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Xiaomi Auto)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Xiaomi_SU7_IMG02.jpg/960px-Xiaomi_SU7_IMG02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Xiaomi SU7 IMG02.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Xiaomi_Auto",
     "pageTitle": "Xiaomi Auto"
   },
@@ -463,8 +463,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "FAW Group"
   },
   "bmw:1916": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Logo_BMW_Group_2021.svg/960px-Logo_BMW_Group_2021.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (BMW)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Munich_-_Deutsches_Museum_-_07-9072.jpg/960px-Munich_-_Deutsches_Museum_-_07-9072.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Munich - Deutsches Museum - 07-9072.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/BMW",
     "pageTitle": "BMW"
   },
@@ -655,8 +655,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Nissan Leaf"
   },
   "subaru:1953": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Subaru_logo_%28transparent%29.svg/960px-Subaru_logo_%28transparent%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Subaru)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Subaru_360_%281965%29_%2836785984213%29.jpg/960px-Subaru_360_%281965%29_%2836785984213%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Subaru 360 (1965) (36785984213).jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Subaru",
     "pageTitle": "Subaru"
   },
@@ -679,8 +679,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Subaru Outback"
   },
   "mazda:1920": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Mazda_logo_2024_%28vertical%29.svg/960px-Mazda_logo_2024_%28vertical%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Mazda)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Mazda_RX-Vision_and_Vision_Coupe_Concept_at_Mazda_Museum%281%29.jpg/960px-Mazda_RX-Vision_and_Vision_Coupe_Concept_at_Mazda_Museum%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Mazda RX-Vision and Vision Coupe Concept at Mazda Museum(1).jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Mazda",
     "pageTitle": "Mazda"
   },
@@ -697,8 +697,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Mazda 787B"
   },
   "mazda:2023": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Mazda_logo_2024_%28vertical%29.svg/960px-Mazda_logo_2024_%28vertical%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Mazda)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Mazda_RX-Vision_rear.jpg/960px-Mazda_RX-Vision_rear.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Mazda RX-Vision rear.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Mazda",
     "pageTitle": "Mazda"
   },
@@ -931,8 +931,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Mini Cooper"
   },
   "mini:2001": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/MINI_logo.svg/960px-MINI_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Mini (marque))",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Mini_Cooper_%281._Generation%29.JPG/960px-Mini_Cooper_%281._Generation%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Mini Cooper (1. Generation).JPG)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Mini_(marque)",
     "pageTitle": "Mini (marque)"
   },
@@ -1207,14 +1207,14 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Rivian R2"
   },
   "peterbilt:1939": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Peterbilt_logo.svg/960px-Peterbilt_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Peterbilt)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/1963_Peterbilt_prime_mover_%285987138750%29.jpg/960px-1963_Peterbilt_prime_mover_%285987138750%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (1963 Peterbilt prime mover (5987138750).jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Peterbilt",
     "pageTitle": "Peterbilt"
   },
   "peterbilt:1967": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Peterbilt_logo.svg/960px-Peterbilt_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Peterbilt)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/PETERBILT_359_model_truck.jpg/960px-PETERBILT_359_model_truck.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (PETERBILT 359 model truck.jpg)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Peterbilt",
     "pageTitle": "Peterbilt"
   },
@@ -1225,8 +1225,8 @@ export const VERIFIED_TIMELINE_MEDIA: Record<string, TimelineMediaEntry> = {
     "pageTitle": "Peterbilt 379"
   },
   "peterbilt:2024": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Peterbilt_logo.svg/960px-Peterbilt_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Peterbilt)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Bakersfield%2C_%28CA%29_Truck_Peterbilt_at_Flying_J_Travel_Plaza_%28en2016%29_%2812%29.JPG/960px-Bakersfield%2C_%28CA%29_Truck_Peterbilt_at_Flying_J_Travel_Plaza_%28en2016%29_%2812%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Bakersfield, (CA) Truck Peterbilt at Flying J Travel Plaza (en2016) (12).JPG)",
     "wikiUrl": "https://en.wikipedia.org/wiki/Peterbilt",
     "pageTitle": "Peterbilt"
   },

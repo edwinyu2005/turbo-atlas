@@ -281,9 +281,9 @@ export const VERIFIED_MEDIA: Record<string, VerifiedMediaEntry> = {
     "pageTitle": "Subaru Outback"
   },
   "subaru-viziv-gt": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Subaru_logo_%28transparent%29.svg/960px-Subaru_logo_%28transparent%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Subaru)",
-    "pageTitle": "Subaru"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Subaru_VIZIV_Concept_Car_IAA_2013.JPG/960px-Subaru_VIZIV_Concept_Car_IAA_2013.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Subaru VIZIV Concept Car IAA 2013.JPG)",
+    "pageTitle": "Subaru Viziv"
   },
   "mazda-787b": {
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Mazda-787B-No55-July2011.jpg/960px-Mazda-787B-No55-July2011.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -301,9 +301,9 @@ export const VERIFIED_MEDIA: Record<string, VerifiedMediaEntry> = {
     "pageTitle": "Mazda MX-5"
   },
   "mazda-iconic-sp": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Mazda_logo_2024_%28vertical%29.svg/960px-Mazda_logo_2024_%28vertical%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Mazda)",
-    "pageTitle": "Mazda"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Mazda_RX-Vision_rear.jpg/960px-Mazda_RX-Vision_rear.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Mazda RX-Vision rear.jpg)",
+    "pageTitle": "Mazda RX-Vision"
   },
   "lexus-ls400": {
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/2019_Lexus_LS_500_AWD_beige%2C_front_Hagerty_6.1.19.jpg/960px-2019_Lexus_LS_500_AWD_beige%2C_front_Hagerty_6.1.19.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -341,9 +341,9 @@ export const VERIFIED_MEDIA: Record<string, VerifiedMediaEntry> = {
     "pageTitle": "Mitsubishi Pajero"
   },
   "mitsubishi-dx": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Mitsubishi_logo.svg/960px-Mitsubishi_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Mitsubishi)",
-    "pageTitle": "Mitsubishi"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Mitsubishi_Delica_Van_003.JPG/960px-Mitsubishi_Delica_Van_003.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Mitsubishi Delica Van 003.JPG)",
+    "pageTitle": "Mitsubishi Delica"
   },
   "isuzu-117-coupe": {
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Isuzu_PA90_117_Coup%C3%A9_%2824010610193%29.jpg/960px-Isuzu_PA90_117_Coup%C3%A9_%2824010610193%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -726,9 +726,9 @@ export const VERIFIED_MEDIA: Record<string, VerifiedMediaEntry> = {
     "pageTitle": "Rivian"
   },
   "peterbilt-359": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Peterbilt_logo.svg/960px-Peterbilt_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Peterbilt)",
-    "pageTitle": "Peterbilt"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/PETERBILT_359_model_truck.jpg/960px-PETERBILT_359_model_truck.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (PETERBILT 359 model truck.jpg)",
+    "pageTitle": "Peterbilt 359"
   },
   "peterbilt-379": {
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/2003_Peterbilt_379.jpeg/960px-2003_Peterbilt_379.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -736,14 +736,14 @@ export const VERIFIED_MEDIA: Record<string, VerifiedMediaEntry> = {
     "pageTitle": "Peterbilt 379"
   },
   "peterbilt-579ev": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Peterbilt_logo.svg/960px-Peterbilt_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Peterbilt)",
-    "pageTitle": "Peterbilt"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Bakersfield%2C_%28CA%29_Truck_Peterbilt_at_Flying_J_Travel_Plaza_%28en2016%29_%2812%29.JPG/960px-Bakersfield%2C_%28CA%29_Truck_Peterbilt_at_Flying_J_Travel_Plaza_%28en2016%29_%2812%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Bakersfield, (CA) Truck Peterbilt at Flying J Travel Plaza (en2016) (12).JPG)",
+    "pageTitle": "Peterbilt 579"
   },
   "peterbilt-supertruck-2": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Peterbilt_logo.svg/960px-Peterbilt_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Peterbilt)",
-    "pageTitle": "Peterbilt"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Bakersfield%2C_%28CA%29_Truck_Peterbilt_at_Flying_J_Travel_Plaza_%28en2016%29_%2812%29.JPG/960px-Bakersfield%2C_%28CA%29_Truck_Peterbilt_at_Flying_J_Travel_Plaza_%28en2016%29_%2812%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Bakersfield, (CA) Truck Peterbilt at Flying J Travel Plaza (en2016) (12).JPG)",
+    "pageTitle": "Peterbilt 579"
   },
   "kenworth-k100": {
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/1982_Kenworth_%287601193996%29.jpg/960px-1982_Kenworth_%287601193996%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1001,8 +1001,8 @@ export const VERIFIED_MEDIA: Record<string, VerifiedMediaEntry> = {
     "pageTitle": "Volvo EX90"
   },
   "volvo-vera": {
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Volvo-Iron-Mark-Black.svg/960px-Volvo-Iron-Mark-Black.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "attribution": "Wikipedia / Wikimedia Commons (Volvo Trucks)",
-    "pageTitle": "Volvo Trucks"
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Volvo_FH_Aero_Electric_%282024%29.jpg/960px-Volvo_FH_Aero_Electric_%282024%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "attribution": "Wikimedia Commons (Volvo FH Aero Electric (2024).jpg)",
+    "pageTitle": "Volvo FH Aero Electric"
   }
 };

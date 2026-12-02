@@ -119,6 +119,25 @@ async function fetchWikiBatch(titles) {
   return out;
 }
 
+const isRealPhotoUrl = (u) => Boolean(u) && !/\.svg/i.test(u);
+
+const TIMELINE_PHOTO_OVERRIDES = {
+  'byd:1995': 'BYD electric vehicle',
+  'tata:2008': 'Jaguar XF car',
+  'pontiac:1926': 'Pontiac 1926 antique automobile',
+  'geely:2010': 'Volvo XC90',
+  'geely:2017': 'Lotus Emira car',
+  'xiaomi:2021': 'Xiaomi SU7 electric',
+  'bmw:1916': 'BMW Museum Munich aircraft engine',
+  'subaru:1953': 'Subaru 360 classic',
+  'mazda:1920': 'Mazda Museum Hiroshima',
+  'mazda:2023': 'Mazda RX-Vision',
+  'mini:2001': 'Mini Cooper R50',
+  'peterbilt:1939': 'Peterbilt antique truck',
+  'peterbilt:1967': 'Peterbilt 359',
+  'peterbilt:2024': 'Peterbilt 579',
+};
+
 async function searchWikiFallback(query) {
   const url = new URL('https://en.wikipedia.org/w/api.php');
   url.searchParams.set('action', 'query');
@@ -153,17 +172,20 @@ async function fetchCommonsSearchImage(query) {
   const pages = Object.values(data?.query?.pages || {});
   for (const p of pages) {
     const info = p?.imageinfo?.[0];
+    const title = p.title || '';
     if (
       info &&
       info.mime?.startsWith('image/') &&
       !info.mime.includes('svg') &&
+      !/logo|wordmark|emblem|icon/i.test(title) &&
+      isRealPhotoUrl(info.thumburl || info.url) &&
       (info.width || 0) >= 320
     ) {
       const candidate = info.thumburl || info.url;
       if (candidate) {
         return {
           imageUrl: candidate,
-          attribution: `Wikimedia Commons (${p.title?.replace(/^File:/, '') || query})`,
+          attribution: `Wikimedia Commons (${title.replace(/^File:/, '') || query})`,
         };
       }
     }
@@ -204,7 +226,9 @@ async function main() {
   }
 
   const results = { ...existing };
-  const toResolve = items.filter((item) => !results[item.key]?.imageUrl || !results[item.key]?.wikiUrl);
+  const toResolve = items.filter(
+    (item) => !isRealPhotoUrl(results[item.key]?.imageUrl) || !results[item.key]?.wikiUrl
+  );
 
   console.log(`Need to fetch/resolve ${toResolve.length} items (${items.length - toResolve.length} cached).`);
 
@@ -219,16 +243,19 @@ async function main() {
       if (!info) {
         info = await searchWikiFallback(item.wikiPageTitle);
       }
-      let imageUrl = info?.imageUrl || null;
+      const rawThumb = info?.imageUrl || null;
+      let imageUrl = isRealPhotoUrl(rawThumb) ? rawThumb : null;
       let attribution = `Wikipedia / Wikimedia Commons (${info?.pageTitle || item.wikiPageTitle})`;
       const wikiUrl =
+        results[item.key]?.wikiUrl ||
         info?.wikiUrl ||
         `https://en.wikipedia.org/wiki/${encodeURIComponent(item.wikiPageTitle.replace(/ /g, '_'))}`;
       const pageTitle = info?.pageTitle || item.wikiPageTitle;
 
-      if (!imageUrl) {
-        const fallback = await fetchCommonsSearchImage(item.wikiPageTitle);
-        if (fallback) {
+      const photoOverride = TIMELINE_PHOTO_OVERRIDES[item.key];
+      if (!imageUrl || photoOverride) {
+        const fallback = await fetchCommonsSearchImage(photoOverride || item.wikiPageTitle);
+        if (fallback && isRealPhotoUrl(fallback.imageUrl)) {
           imageUrl = fallback.imageUrl;
           attribution = fallback.attribution;
         }

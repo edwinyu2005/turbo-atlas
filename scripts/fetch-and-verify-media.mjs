@@ -54,6 +54,18 @@ async function fetchWithRetry(url, options = {}, retries = 3) {
   return fetch(url, options);
 }
 
+const isRealPhotoUrl = (u) => Boolean(u) && !/\.svg/i.test(u);
+
+const COMMONS_PHOTO_OVERRIDES = {
+  'volvo-vera': ['Volvo FH Aero Electric', 'Volvo FH Electric'],
+  'subaru-viziv-gt': ['Subaru Viziv', 'Subaru Sport Mobility'],
+  'mazda-iconic-sp': ['Mazda Iconic SP', 'Mazda RX-Vision'],
+  'mitsubishi-dx': ['Mitsubishi Delica', 'Mitsubishi Outlander'],
+  'peterbilt-359': ['Peterbilt 359', 'Peterbilt truck'],
+  'peterbilt-579ev': ['Peterbilt 579', 'Peterbilt semi truck'],
+  'peterbilt-supertruck-2': ['Peterbilt 579', 'Peterbilt truck'],
+};
+
 async function fetchWikiBatch(titles) {
   const url = new URL('https://en.wikipedia.org/w/api.php');
   url.searchParams.set('action', 'query');
@@ -77,7 +89,7 @@ async function fetchWikiBatch(titles) {
 
   const pagesByTitle = new Map();
   for (const p of Object.values(data?.query?.pages || {})) {
-    if (p.missing === undefined && p.thumbnail?.source) {
+    if (p.missing === undefined && isRealPhotoUrl(p.thumbnail?.source)) {
       pagesByTitle.set(p.title, p);
     }
   }
@@ -120,12 +132,19 @@ async function fetchCommonsSearchImage(query) {
   const pages = Object.values(data?.query?.pages || {});
   for (const p of pages) {
     const info = p?.imageinfo?.[0];
-    if (info && info.mime?.startsWith('image/') && !info.mime.includes('svg')) {
+    const title = p.title || '';
+    if (
+      info &&
+      info.mime?.startsWith('image/') &&
+      !info.mime.includes('svg') &&
+      !/logo|wordmark|emblem|icon/i.test(title) &&
+      isRealPhotoUrl(info.thumburl || info.url)
+    ) {
       const candidate = info.thumburl || info.url;
       if (candidate) {
         return {
           imageUrl: candidate,
-          attribution: `Wikimedia Commons (${p.title?.replace(/^File:/, '') || query})`,
+          attribution: `Wikimedia Commons (${title.replace(/^File:/, '') || query})`,
           pageTitle: query,
         };
       }
@@ -190,7 +209,7 @@ async function main() {
   }
 
   const entries = { ...existing };
-  const pending = vehicles.filter((v) => !entries[v.id]?.imageUrl);
+  const pending = vehicles.filter((v) => !isRealPhotoUrl(entries[v.id]?.imageUrl));
   console.log(`Resolving ${pending.length} new photos (${vehicles.length - pending.length} cached)...`);
 
   for (let i = 0; i < pending.length; i += 25) {
@@ -199,14 +218,18 @@ async function main() {
     const wikiMap = await fetchWikiBatch(titles);
 
     for (const v of batch) {
-      let result = wikiMap.get(v.wikiPageTitle);
+      const queries = COMMONS_PHOTO_OVERRIDES[v.id] || [];
+      let result = queries.length ? null : wikiMap.get(v.wikiPageTitle);
+      for (const q of queries) {
+        if (!result) result = await fetchCommonsSearchImage(q);
+      }
       if (!result) {
         result = await fetchCommonsSearchImage(v.wikiPageTitle);
       }
       if (!result) {
         result = await fetchCommonsSearchImage(v.name);
       }
-      if (result && (await checkImageOk(result.imageUrl))) {
+      if (result && isRealPhotoUrl(result.imageUrl) && (await checkImageOk(result.imageUrl))) {
         entries[v.id] = result;
         process.stdout.write('.');
       } else {
