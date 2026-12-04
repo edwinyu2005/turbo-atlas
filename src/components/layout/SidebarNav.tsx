@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   Compass,
@@ -8,6 +8,7 @@ import {
   Volume2,
   VolumeX,
   Settings,
+  Eye,
   X,
 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
@@ -36,6 +37,24 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     resetProgress,
   } = useProgress();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [visitCount, setVisitCount] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('https://edwinyu2005.goatcounter.com/counter/TOTAL.json', {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { count?: unknown } | null) => {
+        if (data && typeof data.count === 'string' && data.count.trim()) {
+          setVisitCount(data.count.trim());
+        }
+      })
+      .catch(() => {
+        // Silently ignore if offline or public visitor counts are disabled in GoatCounter
+      });
+    return () => controller.abort();
+  }, []);
 
   const navItems: Array<{
     id: AppTab;
@@ -170,6 +189,21 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               <Settings className="w-4 h-4" />
             </button>
           </div>
+
+          {visitCount !== null && (
+            <div
+              className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#2a2825]/70 border border-[#3a3834] text-[11px] text-[#98948c]"
+              title="Total site visits"
+            >
+              <span className="flex items-center gap-1.5 font-semibold">
+                <Eye className="w-3.5 h-3.5 text-[#81b64c]" />
+                Visits
+              </span>
+              <span className="font-mono-tech font-bold text-[#c3c0b9]">
+                {visitCount}
+              </span>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -336,6 +370,18 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 Reset All Progress
               </button>
             </div>
+
+            {visitCount !== null && (
+              <div className="flex items-center justify-between pt-2 border-t border-[#3f3d39] text-xs text-[#98948c]">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Eye className="w-3.5 h-3.5 text-[#81b64c]" />
+                  Total Site Visits
+                </span>
+                <span className="font-mono-tech font-bold text-[#c3c0b9]">
+                  {visitCount}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       )}
